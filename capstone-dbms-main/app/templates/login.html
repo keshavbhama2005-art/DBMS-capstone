@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Sign in - Payroll &amp; Attendance{% endblock %}
+{% block content %}
+<div class="login">
+  <div class="card">
+    <h1>Sign in</h1>
+    <p class="muted" style="margin:.2rem 0 1.2rem">Payroll &amp; Attendance Management</p>
+    <form method="post" class="formgrid" style="grid-template-columns:1fr">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>Username <input name="username" autocomplete="username" required autofocus></label>
+      <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="btn" type="submit">Sign in</button>
+    </form>
+    <div class="demo">
+      Demo accounts (sample data only):<br>
+      HR / Admin: <code>meera.iyer</code> / <code>Admin@123</code><br>
+      Employee: <code>priya.sharma</code> / <code>Welcome@123</code>
+    </div>
+  </div>
+</div>
+{% endblock %}

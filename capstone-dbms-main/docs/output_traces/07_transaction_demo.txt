@@ -1,0 +1,85 @@
+Pager usage is off.
+
+=== 1. COMMIT: a valid salary revision is saved as one unit ======================
+BEGIN
+SET
+ set_config 
+------------
+ 1
+(1 row)
+
+ salary_id | basic_pay | effective_from | effective_to 
+-----------+-----------+----------------+--------------
+         9 |  32000.00 | 2021-03-15     | 
+(1 row)
+
+DO
+ salary_id | basic_pay | effective_from | effective_to 
+-----------+-----------+----------------+--------------
+         9 |  32000.00 | 2021-03-15     | 2026-11-30
+        15 |  35000.00 | 2026-12-01     | 
+(2 rows)
+
+COMMIT
+-- after COMMIT, a brand-new transaction still sees the change:
+BEGIN
+SET
+ structures_for_emp007 
+-----------------------
+                     2
+(1 row)
+
+COMMIT
+
+=== 2. ROLLBACK: the second step fails, so the first step is undone ================
+BEGIN
+SET
+UPDATE 1
+psql:/home/claude/payroll_system/sql/08_transaction_demo.sql:37: ERROR:  new row for relation "salary" violates check constraint "ck_salary_basic"
+ROLLBACK
+-- the open structure is still open (effective_to IS NULL):
+BEGIN
+SET
+ basic_pay | effective_from | effective_to 
+-----------+----------------+--------------
+  32000.00 | 2021-03-15     | 2026-11-30
+  35000.00 | 2026-12-01     | 
+(2 rows)
+
+COMMIT
+
+=== 3. ROLLBACK: an all-employee payroll run is all-or-nothing ====================
+BEGIN
+SET
+ drafts_generated 
+------------------
+               12
+(1 row)
+
+ nov_rows_inside_transaction 
+-----------------------------
+                          12
+(1 row)
+
+psql:/home/claude/payroll_system/sql/08_transaction_demo.sql:51: ERROR:  No FINALIZED payroll to pay for Nov 2026
+CONTEXT:  PL/pgSQL function sp_mark_paid(date,date) line 8 at RAISE
+ROLLBACK
+BEGIN
+SET
+ nov_rows_after_rollback 
+-------------------------
+                       0
+(1 row)
+
+COMMIT
+
+=== 4. Audit trail shows who made the committed change ============================
+BEGIN
+SET
+ table_name | action | changed_by  | app_user_id |     changed_at      
+------------+--------+-------------+-------------+---------------------
+ salary     | INSERT | payroll_app |           1 | 2026-11-25 12:55:25
+ salary     | UPDATE | payroll_app |           1 | 2026-11-25 12:55:25
+(2 rows)
+
+COMMIT

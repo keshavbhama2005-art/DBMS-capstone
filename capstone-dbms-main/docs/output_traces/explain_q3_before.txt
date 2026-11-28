@@ -1,0 +1,45 @@
+SELECT emp_code, employee_name, gross_earned, net_pay FROM v_salary_slip WHERE pay_month = DATE '2026-03-01'
+
+Nested Loop (actual time=1.389..3.098 rows=1500 loops=1)
+  Buffers: shared hit=691
+  ->  Hash Join (actual time=1.387..2.693 rows=1500 loops=1)
+        Hash Cond: (e.designation_id = g.designation_id)
+        Buffers: shared hit=691
+        ->  Hash Join (actual time=1.379..2.532 rows=1500 loops=1)
+              Hash Cond: (e.dept_id = d.dept_id)
+              Buffers: shared hit=690
+              ->  Hash Join (actual time=1.376..2.375 rows=1500 loops=1)
+                    Hash Cond: (p.emp_id = e.emp_id)
+                    Buffers: shared hit=689
+                    ->  Hash Join (actual time=0.917..1.728 rows=1500 loops=1)
+                          Hash Cond: (p.salary_id = s.salary_id)
+                          Buffers: shared hit=667
+                          ->  Seq Scan on payroll p (actual time=0.728..1.292 rows=1500 loops=1)
+                                Filter: (pay_month = '2026-03-01'::date)
+                                Rows Removed by Filter: 34500
+                                Buffers: shared hit=655
+                          ->  Hash (actual time=0.185..0.185 rows=1500 loops=1)
+                                Buckets: 2048  Batches: 1  Memory Usage: 69kB
+                                Buffers: shared hit=12
+                                ->  Seq Scan on salary s (actual time=0.003..0.086 rows=1500 loops=1)
+                                      Buffers: shared hit=12
+                    ->  Hash (actual time=0.457..0.457 rows=1500 loops=1)
+                          Buckets: 2048 (originally 1024)  Batches: 1 (originally 1)  Memory Usage: 122kB
+                          Buffers: shared hit=22
+                          ->  Seq Scan on employee e (actual time=0.001..0.156 rows=1500 loops=1)
+                                Buffers: shared hit=22
+              ->  Hash (actual time=0.002..0.003 rows=12 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                    Buffers: shared hit=1
+                    ->  Seq Scan on department d (actual time=0.001..0.001 rows=12 loops=1)
+                          Buffers: shared hit=1
+        ->  Hash (actual time=0.006..0.006 rows=20 loops=1)
+              Buckets: 1024  Batches: 1  Memory Usage: 9kB
+              Buffers: shared hit=1
+              ->  Seq Scan on designation g (actual time=0.002..0.004 rows=20 loops=1)
+                    Buffers: shared hit=1
+  ->  Result (actual time=0.000..0.000 rows=1 loops=1500)
+Planning:
+  Buffers: shared hit=1
+Planning Time: 0.358 ms
+Execution Time: 3.161 ms

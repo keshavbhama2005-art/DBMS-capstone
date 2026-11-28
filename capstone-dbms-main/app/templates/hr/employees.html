@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Employees{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Employees</h1><p>{{ rows | length }} shown</p></div>
+  <a class="btn" href="{{ url_for('hr.employee_new') }}">+ Add employee</a></div>
+
+<form method="get" class="inline">
+  <label>Search <input name="q" value="{{ term }}" placeholder="name or code"></label>
+  <label>Department
+    <select name="dept"><option value="">All</option>
+      {% for d in depts %}<option value="{{ d.dept_id }}" {{ 'selected' if dept == d.dept_id | string }}>{{ d.dept_name }}</option>{% endfor %}
+    </select></label>
+  <label>Status
+    <select name="status"><option value="">All</option>
+      <option value="ACTIVE" {{ 'selected' if status == 'ACTIVE' }}>Active</option>
+      <option value="INACTIVE" {{ 'selected' if status == 'INACTIVE' }}>Inactive</option></select></label>
+  <button class="btn" type="submit">Filter</button>
+</form>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>Code</th><th>Name</th><th>Department</th><th>Designation</th><th>Shift</th><th>Joined</th><th class="num">Monthly gross</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for e in rows %}
+    <tr class="link" onclick="location.href='{{ url_for('hr.employee_detail', emp_id=e.emp_id) }}'">
+      <td>{{ e.emp_code }}</td><td><a href="{{ url_for('hr.employee_detail', emp_id=e.emp_id) }}">{{ e.name }}</a></td>
+      <td>{{ e.dept_name }}</td><td>{{ e.title }}</td><td>{{ e.shift_name }}</td>
+      <td>{{ fmt_cell(e.hire_date, 'date') }}</td><td class="num">{{ e.gross | inr }}</td>
+      <td><span class="badge b-{{ e.status }}">{{ e.status }}</span></td></tr>
+  {% else %}<tr><td colspan="8" class="empty">No employees match.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

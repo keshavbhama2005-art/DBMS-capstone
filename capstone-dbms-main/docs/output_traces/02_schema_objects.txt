@@ -1,0 +1,70 @@
+### Tables
+                 List of relations
+ Schema |       Name       | Type  |     Owner     
+--------+------------------+-------+---------------
+ public | attendance       | table | payroll_owner
+ public | audit_log        | table | payroll_owner
+ public | department       | table | payroll_owner
+ public | designation      | table | payroll_owner
+ public | employee         | table | payroll_owner
+ public | holiday          | table | payroll_owner
+ public | leave_request    | table | payroll_owner
+ public | leave_type       | table | payroll_owner
+ public | payroll          | table | payroll_owner
+ public | salary           | table | payroll_owner
+ public | shift            | table | payroll_owner
+ public | statutory_config | table | payroll_owner
+ public | tax_slab         | table | payroll_owner
+ public | user_account     | table | payroll_owner
+(14 rows)
+
+### Functions and procedures
+              name              |   kind    |                                                  arguments                                                  
+--------------------------------+-----------+-------------------------------------------------------------------------------------------------------------
+ fn_annual_tax                  | function  | p_taxable numeric, p_fy character varying
+ fn_app_user                    | function  | 
+ fn_calc_payroll                | function  | p_emp_id integer, p_month date
+ fn_create_user                 | function  | p_emp_id integer, p_username text, p_password text, p_role text
+ fn_fiscal_year                 | function  | p_date date
+ fn_generate_payroll            | function  | p_month date, p_emp_id integer DEFAULT NULL::integer
+ fn_login                       | function  | p_username text, p_password text
+ fn_monthly_tds                 | function  | p_gross_monthly numeric, p_pay_month date
+ fn_payroll_locked              | function  | p_emp_id integer, p_date date
+ fn_set_password                | function  | p_emp_id integer, p_password text
+ fn_working_days                | function  | p_from date, p_to date
+ rpt_late_marks                 | function  | p_from date, p_to date
+ rpt_late_marks_summary         | function  | p_from date, p_to date
+ rpt_monthly_attendance_summary | function  | p_month date
+ trg_attendance_validate        | function  | 
+ trg_audit                      | function  | 
+ trg_leave_validate             | function  | 
+ trg_payroll_immutable          | function  | 
+ trg_salary_validate            | function  | 
+ sp_finalize_payroll            | procedure | IN p_month date
+ sp_mark_paid                   | procedure | IN p_month date, IN p_paid_on date DEFAULT CURRENT_DATE
+ sp_revise_salary               | procedure | IN p_emp_id integer, IN p_basic numeric, IN p_hra numeric, IN p_allowance numeric, IN p_effective_from date
+(22 rows)
+
+### Triggers
+     table     |      trigger_name       |           events           | timing 
+---------------+-------------------------+----------------------------+--------
+ attendance    | trg_attendance_validate | DELETE OR INSERT OR UPDATE | BEFORE
+ employee      | trg_audit               | DELETE OR INSERT OR UPDATE | AFTER
+ leave_request | trg_audit               | DELETE OR INSERT OR UPDATE | AFTER
+ leave_request | trg_leave_validate      | DELETE OR INSERT OR UPDATE | BEFORE
+ payroll       | trg_audit               | DELETE OR INSERT OR UPDATE | AFTER
+ payroll       | trg_payroll_immutable   | DELETE OR UPDATE           | BEFORE
+ salary        | trg_audit               | DELETE OR INSERT OR UPDATE | AFTER
+ salary        | trg_salary_validate     | DELETE OR INSERT OR UPDATE | BEFORE
+(8 rows)
+
+### Row counts
+       t       | count 
+---------------+-------
+ employee      |    13
+ attendance    |   750
+ leave_request |    16
+ salary        |    14
+ payroll       |    38
+(5 rows)
+

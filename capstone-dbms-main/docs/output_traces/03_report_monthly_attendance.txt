@@ -1,0 +1,17 @@
+### rpt_monthly_attendance_summary('2026-10-01')
+ emp_code | employee_name  | wd | present | half | absent | pl | ul | late | late_min |  pct  
+----------+----------------+----+---------+------+--------+----+----+------+----------+-------
+ EMP001   | Meera Iyer     | 20 |      16 |    1 |      2 |  1 |  0 |    2 |       43 |  82.5
+ EMP002   | Arjun Nair     | 20 |      19 |    0 |      0 |  1 |  0 |    6 |      303 |  95.0
+ EMP003   | Priya Sharma   | 20 |      19 |    1 |      0 |  0 |  0 |    0 |        0 |  97.5
+ EMP004   | Karthik Reddy  | 20 |      19 |    1 |      0 |  0 |  0 |    4 |      143 |  97.5
+ EMP005   | Sneha Kulkarni | 20 |      17 |    1 |      0 |  0 |  2 |    2 |       96 |  87.5
+ EMP006   | Vikram Singh   | 20 |      18 |    1 |      0 |  1 |  0 |    3 |      183 |  92.5
+ EMP007   | Ananya Das     | 20 |      20 |    0 |      0 |  0 |  0 |    8 |      410 | 100.0
+ EMP008   | Rahul Verma    | 20 |      15 |    0 |      0 |  5 |  0 |    0 |        0 |  75.0
+ EMP009   | Divya Menon    | 20 |      18 |    1 |      1 |  0 |  0 |    3 |      173 |  92.5
+ EMP010   | Imran Khan     | 20 |      20 |    0 |      0 |  0 |  0 |    1 |       62 | 100.0
+ EMP011   | Lakshmi Pillai | 20 |      20 |    0 |      0 |  0 |  0 |    4 |      148 | 100.0
+ EMP012   | Aditya Joshi   | 20 |      19 |    0 |      1 |  0 |  0 |    4 |      191 |  95.0
+(12 rows)
+

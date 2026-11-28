@@ -1,0 +1,1320 @@
+[
+  {
+    "id": "D01",
+    "category": "valid",
+    "description": "All 14 tables exist and every one has a primary key",
+    "input": "inspect catalog",
+    "expected": "14 tables, 14 primary keys",
+    "actual": "14 tables, 14 primary keys",
+    "result": "PASS"
+  },
+  {
+    "id": "D02",
+    "category": "valid",
+    "description": "Sample data covers >= 10 employees and 3 months of attendance",
+    "input": "count distinct employees / months in attendance",
+    "expected": ">= 10 employees, 3 months",
+    "actual": "13 employees, 3 months, 750 rows",
+    "result": "PASS"
+  },
+  {
+    "id": "S01",
+    "category": "valid",
+    "description": "Insert a valid employee",
+    "input": "EMP090 with valid fields",
+    "expected": "accepted",
+    "actual": "accepted",
+    "result": "PASS"
+  },
+  {
+    "id": "S02",
+    "category": "invalid",
+    "description": "Duplicate employee code",
+    "input": "EMP001 again",
+    "expected": "unique violation uq_employee_code",
+    "actual": "rejected [23505] uq_employee_code - duplicate key value violates unique constraint \"uq_employee_code\"",
+    "result": "PASS"
+  },
+  {
+    "id": "S03",
+    "category": "invalid",
+    "description": "Duplicate e-mail",
+    "input": "existing meera.iyer@acmetech.example",
+    "expected": "unique violation uq_employee_email",
+    "actual": "rejected [23505] uq_employee_email - duplicate key value violates unique constraint \"uq_employee_email\"",
+    "result": "PASS"
+  },
+  {
+    "id": "S04",
+    "category": "invalid",
+    "description": "Malformed employee code",
+    "input": "code 'ABC1'",
+    "expected": "check violation ck_emp_code",
+    "actual": "rejected [23514] ck_emp_code - new row for relation \"employee\" violates check constraint \"ck_emp_code\"",
+    "result": "PASS"
+  },
+  {
+    "id": "S05",
+    "category": "invalid",
+    "description": "Employee is their own manager",
+    "input": "UPDATE manager_id = emp_id",
+    "expected": "check violation ck_emp_not_own_manager",
+    "actual": "rejected [23514] ck_emp_not_own_manager - new row for relation \"employee\" violates check constraint \"ck_emp_not_own_manager\"",
+    "result": "PASS"
+  },
+  {
+    "id": "S06",
+    "category": "invalid",
+    "description": "Exit date before hire date",
+    "input": "exit 2020-01-01 for EMP003 (hired 2020-02-03)",
+    "expected": "check violation ck_emp_exit",
+    "actual": "rejected [23514] ck_emp_exit - new row for relation \"employee\" violates check constraint \"ck_emp_exit\"",
+    "result": "PASS"
+  },
+  {
+    "id": "S07",
+    "category": "invalid",
+    "description": "Inactive employee without exit date",
+    "input": "status INACTIVE, exit NULL",
+    "expected": "check violation ck_emp_inactive_has_exit",
+    "actual": "rejected [23514] ck_emp_inactive_has_exit - new row for relation \"employee\" violates check constraint \"ck_emp_inactive_has_exit\"",
+    "result": "PASS"
+  },
+  {
+    "id": "S08",
+    "category": "invalid",
+    "description": "Negative basic salary",
+    "input": "basic_pay = -5000",
+    "expected": "check violation ck_salary_basic",
+    "actual": "rejected [23514] ck_salary_basic - new row for relation \"salary\" violates check constraint \"ck_salary_basic\"",
+    "result": "PASS"
+  },
+  {
+    "id": "S09",
+    "category": "boundary",
+    "description": "Zero basic salary",
+    "input": "basic_pay = 0",
+    "expected": "check violation ck_salary_basic",
+    "actual": "rejected [23514] ck_salary_basic - new row for relation \"salary\" violates check constraint \"ck_salary_basic\"",
+    "result": "PASS"
+  },
+  {
+    "id": "S10",
+    "category": "boundary",
+    "description": "Smallest positive basic salary",
+    "input": "basic_pay = 0.01",
+    "expected": "accepted",
+    "actual": "accepted",
+    "result": "PASS"
+  },
+  {
+    "id": "S11",
+    "category": "invalid",
+    "description": "Negative HRA",
+    "input": "hra = -1",
+    "expected": "check violation ck_salary_hra",
+    "actual": "rejected [23514] ck_salary_hra - new row for relation \"salary\" violates check constraint \"ck_salary_hra\"",
+    "result": "PASS"
+  },
+  {
+    "id": "S12",
+    "category": "invalid",
+    "description": "Overlapping salary period",
+    "input": "new open structure from 2026-09-15 for EMP005",
+    "expected": "rejected by trigger (overlaps existing structure)",
+    "actual": "rejected [P0001] Salary period starting 2026-09-15 overlaps existing structure #6 (2023-01-09 to open)",
+    "result": "PASS"
+  },
+  {
+    "id": "S13",
+    "category": "invalid",
+    "description": "Edit a salary structure already used by payroll",
+    "input": "UPDATE basic_pay of a paid structure",
+    "expected": "rejected by trigger",
+    "actual": "rejected [P0001] Salary structure #1 is already used by payroll; add a revision instead of editing it",
+    "result": "PASS"
+  },
+  {
+    "id": "S14",
+    "category": "invalid",
+    "description": "Delete a salary structure used by payroll",
+    "input": "DELETE referenced structure",
+    "expected": "rejected by trigger",
+    "actual": "rejected [P0001] Salary structure #1 is referenced by payroll and cannot be deleted",
+    "result": "PASS"
+  },
+  {
+    "id": "S15",
+    "category": "valid",
+    "description": "Record attendance on a normal working day",
+    "input": "EMP004, 2026-11-17, PRESENT 09:20-18:30",
+    "expected": "accepted",
+    "actual": "accepted",
+    "result": "PASS"
+  },
+  {
+    "id": "S16",
+    "category": "invalid",
+    "description": "Duplicate attendance entry (same employee + date)",
+    "input": "EMP004 on 2026-11-17 twice",
+    "expected": "unique violation uq_attendance_emp_date",
+    "actual": "rejected [23505] uq_attendance_emp_date - duplicate key value violates unique constraint \"uq_attendance_emp_date\"",
+    "result": "PASS"
+  },
+  {
+    "id": "S17",
+    "category": "invalid",
+    "description": "Check-out before check-in",
+    "input": "in 18:00, out 09:00",
+    "expected": "check violation ck_att_order",
+    "actual": "rejected [23514] ck_att_order - new row for relation \"attendance\" violates check constraint \"ck_att_order\"",
+    "result": "PASS"
+  },
+  {
+    "id": "S18",
+    "category": "boundary",
+    "description": "Check-out equal to check-in",
+    "input": "in 09:00, out 09:00",
+    "expected": "check violation ck_att_order",
+    "actual": "rejected [23514] ck_att_order - new row for relation \"attendance\" violates check constraint \"ck_att_order\"",
+    "result": "PASS"
+  },
+  {
+    "id": "S19",
+    "category": "invalid",
+    "description": "PRESENT without a check-in time",
+    "input": "status PRESENT, no times",
+    "expected": "check violation ck_att_times",
+    "actual": "rejected [23514] ck_att_times - new row for relation \"attendance\" violates check constraint \"ck_att_times\"",
+    "result": "PASS"
+  },
+  {
+    "id": "S20",
+    "category": "invalid",
+    "description": "ABSENT with a check-in time",
+    "input": "status ABSENT, in 09:00",
+    "expected": "check violation ck_att_times",
+    "actual": "rejected [23514] ck_att_times - new row for relation \"attendance\" violates check constraint \"ck_att_times\"",
+    "result": "PASS"
+  },
+  {
+    "id": "S21",
+    "category": "invalid",
+    "description": "Unknown attendance status",
+    "input": "status 'LATE'",
+    "expected": "check violation ck_att_status",
+    "actual": "rejected [23514] ck_att_status - new row for relation \"attendance\" violates check constraint \"ck_att_status\"",
+    "result": "PASS"
+  },
+  {
+    "id": "S22",
+    "category": "invalid",
+    "description": "Attendance for a non-existent employee",
+    "input": "emp_id 9999",
+    "expected": "foreign-key violation",
+    "actual": "rejected [23503] fk_attendance_emp - insert or update on table \"attendance\" violates foreign key constraint \"fk_attendance_emp\"",
+    "result": "PASS"
+  },
+  {
+    "id": "S23",
+    "category": "invalid",
+    "description": "Attendance on a Saturday",
+    "input": "EMP004, 2026-11-14",
+    "expected": "rejected by trigger (weekend)",
+    "actual": "rejected [P0001] Attendance cannot be recorded on a weekend (2026-11-14)",
+    "result": "PASS"
+  },
+  {
+    "id": "S24",
+    "category": "invalid",
+    "description": "Attendance on a public holiday",
+    "input": "EMP004, 2026-11-09 (Diwali)",
+    "expected": "rejected by trigger (holiday)",
+    "actual": "rejected [P0001] Attendance cannot be recorded on a public holiday (2026-11-09 - Diwali (Govardhan Puja))",
+    "result": "PASS"
+  },
+  {
+    "id": "S25",
+    "category": "invalid",
+    "description": "Attendance in the future",
+    "input": "EMP004, 2026-12-02",
+    "expected": "rejected by trigger (future date)",
+    "actual": "rejected [P0001] Attendance cannot be recorded for a future date (2026-12-02)",
+    "result": "PASS"
+  },
+  {
+    "id": "S26",
+    "category": "boundary",
+    "description": "Attendance the day BEFORE the hire date",
+    "input": "EMP012 hired 2026-08-17, entry 2026-08-14",
+    "expected": "rejected by trigger",
+    "actual": "rejected [P0001] Attendance date 2026-08-14 is before the hire date 2026-08-17 of EMP012",
+    "result": "PASS"
+  },
+  {
+    "id": "S27",
+    "category": "boundary",
+    "description": "Attendance the day AFTER the exit date",
+    "input": "EMP013 exit 2026-09-30, entry 2026-10-01",
+    "expected": "rejected by trigger",
+    "actual": "rejected [P0001] Attendance date 2026-10-01 is after the exit date 2026-09-30 of EMP013",
+    "result": "PASS"
+  },
+  {
+    "id": "S28",
+    "category": "invalid",
+    "description": "Mark PRESENT on a day of approved leave",
+    "input": "EMP008 on leave 2026-10-26..30, entry 2026-10-27",
+    "expected": "rejected by trigger",
+    "actual": "rejected [P0001] EMP008 is on approved leave on 2026-10-27 and cannot be marked present",
+    "result": "PASS"
+  },
+  {
+    "id": "S29",
+    "category": "invalid",
+    "description": "Delete attendance in a finalized payroll month",
+    "input": "DELETE EMP001 attendance, Oct 2026",
+    "expected": "rejected by trigger (payroll locked)",
+    "actual": "rejected [P0001] Attendance for 2026-10-01 cannot be deleted: payroll for that month is already finalized",
+    "result": "PASS"
+  },
+  {
+    "id": "S30",
+    "category": "invalid",
+    "description": "Edit attendance in a finalized payroll month",
+    "input": "UPDATE status to ABSENT in Sep 2026",
+    "expected": "rejected by trigger (payroll locked)",
+    "actual": "rejected [P0001] Attendance for 2026-09-01 cannot change: payroll for that month is already finalized",
+    "result": "PASS"
+  },
+  {
+    "id": "L01",
+    "category": "valid",
+    "description": "Pending leave request",
+    "input": "EMP004 CL 2026-11-17..18",
+    "expected": "accepted",
+    "actual": "accepted",
+    "result": "PASS"
+  },
+  {
+    "id": "L02",
+    "category": "invalid",
+    "description": "Leave ends before it starts",
+    "input": "2026-11-18 .. 2026-11-17",
+    "expected": "check violation ck_leave_dates",
+    "actual": "rejected [23514] ck_leave_dates - Leave end date (2026-11-17) cannot be before its start date (2026-11-18)",
+    "result": "PASS"
+  },
+  {
+    "id": "L03",
+    "category": "boundary",
+    "description": "Leave of exactly 90 days (limit) is allowed",
+    "input": "LWP 2026-11-02 .. 2027-01-31 (90 days apart)",
+    "expected": "accepted",
+    "actual": "accepted",
+    "result": "PASS"
+  },
+  {
+    "id": "L04",
+    "category": "boundary",
+    "description": "Leave of 91 days exceeds the limit",
+    "input": "LWP 2026-11-02 .. 2027-02-01",
+    "expected": "check violation ck_leave_length",
+    "actual": "rejected [23514] ck_leave_length - new row for relation \"leave_request\" violates check constraint \"ck_leave_length\"",
+    "result": "PASS"
+  },
+  {
+    "id": "L05",
+    "category": "invalid",
+    "description": "Overlapping approved leave",
+    "input": "EMP003 already approved 24-26 Aug; new approved 25-27 Aug",
+    "expected": "rejected by trigger (overlap)",
+    "actual": "rejected [P0001] Leave 2026-08-25 to 2026-08-27 overlaps approved leave #14 (2026-08-24 to 2026-08-26)",
+    "result": "PASS"
+  },
+  {
+    "id": "L06",
+    "category": "boundary",
+    "description": "Leave overlapping by exactly ONE day",
+    "input": "EMP008 approved to 30 Oct; new 30 Oct..2 Nov",
+    "expected": "rejected by trigger (overlap)",
+    "actual": "rejected [P0001] Leave 2026-10-30 to 2026-11-02 overlaps approved leave #15 (2026-10-26 to 2026-10-30)",
+    "result": "PASS"
+  },
+  {
+    "id": "L07",
+    "category": "boundary",
+    "description": "Leave starting the day AFTER an approved leave ends",
+    "input": "EMP008 approved to 30 Oct; new 31 Oct..2 Nov",
+    "expected": "accepted (adjacent, not overlapping)",
+    "actual": "accepted",
+    "result": "PASS"
+  },
+  {
+    "id": "L08",
+    "category": "invalid",
+    "description": "Employee approves their own leave",
+    "input": "EMP001 leave decided by EMP001",
+    "expected": "rejected by trigger",
+    "actual": "rejected [P0001] Employees cannot approve their own leave",
+    "result": "PASS"
+  },
+  {
+    "id": "L09",
+    "category": "invalid",
+    "description": "Leave decided by someone who is not an HR admin",
+    "input": "decider EMP003 (EMPLOYEE role)",
+    "expected": "rejected by trigger",
+    "actual": "rejected [P0001] Leave can only be decided by an active HR_ADMIN (employee id 3)",
+    "result": "PASS"
+  },
+  {
+    "id": "L10",
+    "category": "invalid",
+    "description": "Approve leave on a day the employee already worked",
+    "input": "EMP003 CL on a recorded PRESENT day",
+    "expected": "rejected by trigger",
+    "actual": "rejected [P0001] Cannot approve leave 2026-10-01 to 2026-10-01: attendance (present) is already recorded in that range",
+    "result": "PASS"
+  },
+  {
+    "id": "L11",
+    "category": "boundary",
+    "description": "Sick-leave quota: request that lands exactly on the limit",
+    "input": "EMP007 used 3 of 10 SL; request 7 working days (16-24 Nov)",
+    "expected": "accepted (3 + 7 = 10)",
+    "actual": "accepted",
+    "result": "PASS"
+  },
+  {
+    "id": "L12",
+    "category": "boundary",
+    "description": "Sick-leave quota: one day over the limit",
+    "input": "EMP007 used 3 of 10 SL; request 8 working days (16-25 Nov)",
+    "expected": "rejected by trigger (quota)",
+    "actual": "rejected [P0001] Sick Leave quota exceeded: 3 days already used + 8 requested > 10.0 allowed for 2026",
+    "result": "PASS"
+  },
+  {
+    "id": "L13",
+    "category": "invalid",
+    "description": "Leave before the hire date",
+    "input": "EMP012 hired 2026-08-17, leave 2026-08-10",
+    "expected": "rejected by trigger",
+    "actual": "rejected [P0001] Leave cannot start (2026-08-10) before the hire date (2026-08-17)",
+    "result": "PASS"
+  },
+  {
+    "id": "L14",
+    "category": "invalid",
+    "description": "Rejected leave without a decision maker",
+    "input": "status REJECTED, decided_by NULL",
+    "expected": "check violation ck_leave_decided",
+    "actual": "rejected [23514] ck_leave_decided - new row for relation \"leave_request\" violates check constraint \"ck_leave_decided\"",
+    "result": "PASS"
+  },
+  {
+    "id": "L15",
+    "category": "invalid",
+    "description": "Cancel an approved leave whose month is already paid",
+    "input": "EMP003 EL 24-26 Aug -> CANCELLED",
+    "expected": "rejected by trigger (payroll locked)",
+    "actual": "rejected [P0001] Approved leave touches Aug 2026 whose payroll is already finalized; it can no longer change",
+    "result": "PASS"
+  },
+  {
+    "id": "L16",
+    "category": "invalid",
+    "description": "Delete an approved leave",
+    "input": "DELETE approved leave",
+    "expected": "rejected by trigger",
+    "actual": "rejected [P0001] An approved leave cannot be deleted; cancel it instead",
+    "result": "PASS"
+  },
+  {
+    "id": "P01",
+    "category": "valid",
+    "description": "Every stored payslip equals an independent Python recomputation from raw data",
+    "input": "recompute 38 payslips (days, earnings, PF, tax, net) outside SQL",
+    "expected": "0 mismatches",
+    "actual": "38 payslips checked, 0 mismatches",
+    "result": "PASS"
+  },
+  {
+    "id": "P02",
+    "category": "boundary",
+    "description": "Annual tax: zero income",
+    "input": "taxable income 0",
+    "expected": "0",
+    "actual": "fn_annual_tax(0) = 0.00; oracle 0.00",
+    "result": "PASS"
+  },
+  {
+    "id": "P03",
+    "category": "boundary",
+    "description": "Annual tax: top of the 0% slab",
+    "input": "taxable income 400000",
+    "expected": "0",
+    "actual": "fn_annual_tax(400000) = 0.00; oracle 0.00",
+    "result": "PASS"
+  },
+  {
+    "id": "P04",
+    "category": "boundary",
+    "description": "Annual tax: exactly the rebate limit (12 L)",
+    "input": "taxable income 1200000",
+    "expected": "0 (87A rebate)",
+    "actual": "fn_annual_tax(1200000) = 0.00; oracle 0.00",
+    "result": "PASS"
+  },
+  {
+    "id": "P05",
+    "category": "boundary",
+    "description": "Annual tax: Rs 1 above the rebate limit - marginal relief",
+    "input": "taxable income 1200001",
+    "expected": "tax capped at the excess + cess",
+    "actual": "fn_annual_tax(1200001) = 1.04; oracle 1.04",
+    "result": "PASS"
+  },
+  {
+    "id": "P06",
+    "category": "boundary",
+    "description": "Annual tax: inside the marginal-relief band",
+    "input": "taxable income 1260000",
+    "expected": "62,400.00",
+    "actual": "fn_annual_tax(1260000) = 62400.00; oracle 62400.00",
+    "result": "PASS"
+  },
+  {
+    "id": "P07",
+    "category": "boundary",
+    "description": "Annual tax: end of the relief band (12.75 L)",
+    "input": "taxable income 1275000",
+    "expected": "slab tax 71,250 x 1.04",
+    "actual": "fn_annual_tax(1275000) = 74100.00; oracle 74100.00",
+    "result": "PASS"
+  },
+  {
+    "id": "P08",
+    "category": "valid",
+    "description": "Annual tax: 25 L (top slab)",
+    "input": "taxable income 2500000",
+    "expected": "see oracle",
+    "actual": "fn_annual_tax(2500000) = 343200.00; oracle 343200.00",
+    "result": "PASS"
+  },
+  {
+    "id": "P09",
+    "category": "invalid",
+    "description": "Annual tax with negative taxable income",
+    "input": "-1",
+    "expected": "rejected with a clear error",
+    "actual": "rejected [22023] Taxable income must be zero or positive (got -1)",
+    "result": "PASS"
+  },
+  {
+    "id": "P10",
+    "category": "invalid",
+    "description": "Annual tax for a fiscal year with no configuration",
+    "input": "FY 2031-32",
+    "expected": "rejected with a clear error",
+    "actual": "rejected [22023] No statutory configuration for fiscal year 2031-32",
+    "result": "PASS"
+  },
+  {
+    "id": "P11",
+    "category": "valid",
+    "description": "Monthly TDS on a Rs 1,60,000 gross structure",
+    "input": "gross 160000, Oct 2026",
+    "expected": "14,646.67",
+    "actual": "fn_monthly_tds = 14646.67",
+    "result": "PASS"
+  },
+  {
+    "id": "P12",
+    "category": "valid",
+    "description": "Employees under the rebate pay no tax",
+    "input": "gross 100000 / month (12 L a year)",
+    "expected": "0.00",
+    "actual": "fn_monthly_tds = 0.00",
+    "result": "PASS"
+  },
+  {
+    "id": "P13",
+    "category": "valid",
+    "description": "Working days: Oct 2026 (22 weekdays - 2 holidays)",
+    "input": "fn_working_days(2026-10-01, 2026-10-31)",
+    "expected": "20",
+    "actual": "20",
+    "result": "PASS"
+  },
+  {
+    "id": "P14",
+    "category": "valid",
+    "description": "Mid-month joiner is pro-rated (EMP012 joined 17 Aug; Aug has 21 working days)",
+    "input": "fn_calc_payroll(EMP012, Aug 2026)",
+    "expected": "employed 11 working days, basic earned = 20000 x payable / 21",
+    "actual": "employed 11 of 21, basic earned 10476.19",
+    "result": "PASS"
+  },
+  {
+    "id": "P15",
+    "category": "valid",
+    "description": "Leaver gets no payroll after exit (EMP013 left 30 Sep)",
+    "input": "fn_calc_payroll(EMP013, Oct 2026)",
+    "expected": "no rows",
+    "actual": "0 rows",
+    "result": "PASS"
+  },
+  {
+    "id": "P16",
+    "category": "valid",
+    "description": "Salary revision applies from its effective month (EMP004: 45,000 Aug -> 50,000 Sep)",
+    "input": "basic_structure on the Aug and Sep slips",
+    "expected": "45000 then 50000",
+    "actual": "Aug 45000.00, Sep 50000.00",
+    "result": "PASS"
+  },
+  {
+    "id": "P17",
+    "category": "valid",
+    "description": "Cross-month leave counted in both months (EMP006: 28 Sep - 1 Oct)",
+    "input": "paid leave days on Sep and Oct slips",
+    "expected": "Sep 3 days, Oct 1 day",
+    "actual": "Sep 3, Oct 1",
+    "result": "PASS"
+  },
+  {
+    "id": "P18",
+    "category": "valid",
+    "description": "Unpaid leave becomes loss-of-pay (EMP005: LWP 12-13 Oct)",
+    "input": "lop_days on the Oct slip",
+    "expected": ">= 2",
+    "actual": "lop_days 2.5",
+    "result": "PASS"
+  },
+  {
+    "id": "P19",
+    "category": "invalid",
+    "description": "Generate payroll for a future month",
+    "input": "2027-03-01",
+    "expected": "rejected with a clear error",
+    "actual": "rejected [22007] Cannot generate payroll for a future month (Mar 2027)",
+    "result": "PASS"
+  },
+  {
+    "id": "P20",
+    "category": "valid",
+    "description": "Re-running a finalized month changes nothing",
+    "input": "fn_generate_payroll(Oct 2026)",
+    "expected": "0 rows touched",
+    "actual": "0 rows touched",
+    "result": "PASS"
+  },
+  {
+    "id": "P21",
+    "category": "invalid",
+    "description": "Finalize a month with nothing in DRAFT",
+    "input": "sp_finalize_payroll(Oct 2026)",
+    "expected": "rejected",
+    "actual": "rejected [P0002] No DRAFT payroll to finalize for Oct 2026",
+    "result": "PASS"
+  },
+  {
+    "id": "P22",
+    "category": "invalid",
+    "description": "Mark paid when nothing is FINALIZED",
+    "input": "sp_mark_paid(Sep 2026) (already paid)",
+    "expected": "rejected",
+    "actual": "rejected [P0002] No FINALIZED payroll to pay for Sep 2026",
+    "result": "PASS"
+  },
+  {
+    "id": "P23",
+    "category": "valid",
+    "description": "Full lifecycle: generate -> regenerate -> finalize -> (edit/delete blocked) -> pay -> (revert blocked)",
+    "input": "Nov 2026 payroll inside one rolled-back transaction",
+    "expected": "12 rows; finalized/paid rows are immutable",
+    "actual": "generated 12, regenerated 12 (idempotent); finalized rows: edit/delete/un-pay = ['blocked', 'blocked', 'blocked']; 12 rows PAID",
+    "result": "PASS"
+  },
+  {
+    "id": "P24",
+    "category": "invalid",
+    "description": "Deductions larger than earnings (negative net pay)",
+    "input": "earned 100, PF 500",
+    "expected": "check violation ck_payroll_net",
+    "actual": "rejected [23514] ck_payroll_net - new row for relation \"payroll\" violates check constraint \"ck_payroll_net\"",
+    "result": "PASS"
+  },
+  {
+    "id": "P25",
+    "category": "invalid",
+    "description": "Payroll that points at ANOTHER employee's salary structure",
+    "input": "emp 3 with emp 4's salary_id",
+    "expected": "foreign-key violation fk_payroll_salary (composite key)",
+    "actual": "rejected [23503] fk_payroll_salary - insert or update on table \"payroll\" violates foreign key constraint \"fk_payroll_salary\"",
+    "result": "PASS"
+  },
+  {
+    "id": "P26",
+    "category": "invalid",
+    "description": "Pay month that is not the 1st",
+    "input": "2026-11-15",
+    "expected": "check violation ck_payroll_month",
+    "actual": "rejected [23514] ck_payroll_month - new row for relation \"payroll\" violates check constraint \"ck_payroll_month\"",
+    "result": "PASS"
+  },
+  {
+    "id": "P27",
+    "category": "invalid",
+    "description": "Second payslip for the same employee and month",
+    "input": "EMP003 Oct 2026 again",
+    "expected": "unique violation uq_payroll_emp_month",
+    "actual": "rejected [23505] uq_payroll_emp_month - duplicate key value violates unique constraint \"uq_payroll_emp_month\"",
+    "result": "PASS"
+  },
+  {
+    "id": "P28",
+    "category": "invalid",
+    "description": "Salary revision with negative basic pay",
+    "input": "sp_revise_salary(EMP005, -1, ...)",
+    "expected": "rejected; old structure untouched",
+    "actual": "rejected [23514] Basic pay must be greater than zero (got -1)",
+    "result": "PASS"
+  },
+  {
+    "id": "P29",
+    "category": "invalid",
+    "description": "Salary revision dated before the current structure began",
+    "input": "EMP005 current from 2023-01-09, revise from 2022-01-01",
+    "expected": "rejected",
+    "actual": "rejected [22007] New effective date 2022-01-01 must be after the current structure start (2023-01-09)",
+    "result": "PASS"
+  },
+  {
+    "id": "P30",
+    "category": "valid",
+    "description": "Salary revision closes the old structure the day before the new one",
+    "input": "EMP005 -> 40,000 from 2026-12-01",
+    "expected": "old ends 2026-11-30, new is open",
+    "actual": "old row closed on 2026-11-30, new row open from 2026-12-01 at 40000.00",
+    "result": "PASS"
+  },
+  {
+    "id": "R01",
+    "category": "security",
+    "description": "Employee sees exactly one EMPLOYEE row - their own",
+    "input": "EMPLOYEE (emp 3): SELECT count(*) FROM employee",
+    "expected": "1",
+    "actual": "1",
+    "result": "PASS"
+  },
+  {
+    "id": "R02",
+    "category": "security",
+    "description": "Employee's attendance rows all belong to them",
+    "input": "EMPLOYEE (emp 3): attendance rows of anybody else",
+    "expected": "0 foreign rows",
+    "actual": "0 foreign rows",
+    "result": "PASS"
+  },
+  {
+    "id": "R03",
+    "category": "security",
+    "description": "Asking for another employee's payslip by id returns nothing",
+    "input": "EMPLOYEE (emp 3): WHERE emp_id = 1",
+    "expected": "0 rows",
+    "actual": "0 rows",
+    "result": "PASS"
+  },
+  {
+    "id": "R04",
+    "category": "security",
+    "description": "Employee sees all of their own finalized/paid payslips",
+    "input": "EMPLOYEE (emp 3): v_salary_slip",
+    "expected": "3 (Aug, Sep, Oct)",
+    "actual": "3",
+    "result": "PASS"
+  },
+  {
+    "id": "R05",
+    "category": "security",
+    "description": "A DRAFT payslip is invisible to the employee until HR finalizes it",
+    "input": "generate a draft for emp 3, read as emp 3",
+    "expected": "HR sees 1, employee sees 0",
+    "actual": "DRAFT created; HR sees 1, the employee sees 0",
+    "result": "PASS"
+  },
+  {
+    "id": "R06",
+    "category": "security",
+    "description": "No identity set (app.user_id missing) means no rows at all",
+    "input": "EMPLOYEE role, app.user_id never set",
+    "expected": "0 rows",
+    "actual": "0 rows",
+    "result": "PASS"
+  },
+  {
+    "id": "R07",
+    "category": "security",
+    "description": "Monthly attendance report called by an employee returns only their row",
+    "input": "EMPLOYEE (emp 3): rpt_monthly_attendance_summary(Oct)",
+    "expected": "1 row",
+    "actual": "1 rows",
+    "result": "PASS"
+  },
+  {
+    "id": "R08",
+    "category": "security",
+    "description": "Employee cannot UPDATE salary (unauthorized write)",
+    "input": "UPDATE salary SET basic_pay = 999999 WHERE emp_id = 3",
+    "expected": "permission denied (42501)",
+    "actual": "rejected [42501] permission denied for table salary",
+    "result": "PASS"
+  },
+  {
+    "id": "R09",
+    "category": "security",
+    "description": "Employee cannot INSERT attendance",
+    "input": "INSERT INTO attendance (emp_id, att_date, status, check_in) VALUES (3,'2026-11-17','PRE...",
+    "expected": "permission denied (42501)",
+    "actual": "rejected [42501] permission denied for table attendance",
+    "result": "PASS"
+  },
+  {
+    "id": "R10",
+    "category": "security",
+    "description": "Employee cannot DELETE payroll",
+    "input": "DELETE FROM payroll WHERE emp_id = 3",
+    "expected": "permission denied (42501)",
+    "actual": "rejected [42501] permission denied for table payroll",
+    "result": "PASS"
+  },
+  {
+    "id": "R11",
+    "category": "security",
+    "description": "Employee cannot approve their own leave",
+    "input": "UPDATE leave_request SET status='APPROVED' WHERE emp_id = 3",
+    "expected": "permission denied (42501)",
+    "actual": "rejected [42501] permission denied for table leave_request",
+    "result": "PASS"
+  },
+  {
+    "id": "R12",
+    "category": "security",
+    "description": "Employee cannot run payroll functions",
+    "input": "SELECT fn_generate_payroll('2026-11-01')",
+    "expected": "permission denied (42501)",
+    "actual": "rejected [42501] permission denied for function fn_generate_payroll",
+    "result": "PASS"
+  },
+  {
+    "id": "R13",
+    "category": "security",
+    "description": "Employee cannot read login accounts",
+    "input": "SELECT * FROM user_account",
+    "expected": "permission denied (42501)",
+    "actual": "rejected [42501] permission denied for table user_account",
+    "result": "PASS"
+  },
+  {
+    "id": "R14",
+    "category": "security",
+    "description": "Employee cannot read the audit log",
+    "input": "SELECT * FROM audit_log",
+    "expected": "permission denied (42501)",
+    "actual": "rejected [42501] permission denied for table audit_log",
+    "result": "PASS"
+  },
+  {
+    "id": "R15",
+    "category": "security",
+    "description": "HR cannot read password hashes",
+    "input": "SELECT password_hash FROM user_account",
+    "expected": "permission denied (42501)",
+    "actual": "rejected [42501] permission denied for table user_account",
+    "result": "PASS"
+  },
+  {
+    "id": "R16",
+    "category": "security",
+    "description": "HR cannot erase the audit trail",
+    "input": "DELETE FROM audit_log",
+    "expected": "permission denied (42501)",
+    "actual": "rejected [42501] permission denied for table audit_log",
+    "result": "PASS"
+  },
+  {
+    "id": "R17",
+    "category": "security",
+    "description": "HR cannot forge an audit entry",
+    "input": "INSERT INTO audit_log (table_name, record_id, action, changed_by) VALUES ('x','1','INSE...",
+    "expected": "permission denied (42501)",
+    "actual": "rejected [42501] permission denied for table audit_log",
+    "result": "PASS"
+  },
+  {
+    "id": "R18",
+    "category": "security",
+    "description": "HR cannot alter the audit trail",
+    "input": "UPDATE audit_log SET changed_by = 'nobody'",
+    "expected": "permission denied (42501)",
+    "actual": "rejected [42501] permission denied for table audit_log",
+    "result": "PASS"
+  },
+  {
+    "id": "R19",
+    "category": "security",
+    "description": "The bare application login has no table access",
+    "input": "SELECT * FROM employee",
+    "expected": "permission denied (42501)",
+    "actual": "rejected [42501] permission denied for table employee",
+    "result": "PASS"
+  },
+  {
+    "id": "R20",
+    "category": "security",
+    "description": "The application login cannot become the table owner",
+    "input": "SET ROLE payroll_owner",
+    "expected": "permission denied (42501)",
+    "actual": "rejected [42501] permission denied to set role \"payroll_owner\"",
+    "result": "PASS"
+  },
+  {
+    "id": "R21",
+    "category": "security",
+    "description": "The application login cannot become a superuser",
+    "input": "SET ROLE postgres",
+    "expected": "permission denied (42501)",
+    "actual": "rejected [42501] permission denied to set role \"postgres\"",
+    "result": "PASS"
+  },
+  {
+    "id": "R22",
+    "category": "security",
+    "description": "HR sees every employee",
+    "input": "HR_ADMIN: SELECT count(*) FROM employee",
+    "expected": "13",
+    "actual": "13",
+    "result": "PASS"
+  },
+  {
+    "id": "R23",
+    "category": "valid",
+    "description": "HR can record attendance (full access)",
+    "input": "HR_ADMIN inserts EMP004 on 2026-11-17",
+    "expected": "accepted",
+    "actual": "accepted",
+    "result": "PASS"
+  },
+  {
+    "id": "R24",
+    "category": "valid",
+    "description": "HR can create a login with a bcrypt-hashed password",
+    "input": "fn_create_user via HR",
+    "expected": "accepted; hash starts with $2",
+    "actual": "accepted",
+    "result": "PASS"
+  },
+  {
+    "id": "R25",
+    "category": "invalid",
+    "description": "Password shorter than 8 characters is refused",
+    "input": "fn_create_user(..., 'abc')",
+    "expected": "rejected",
+    "actual": "rejected [22023] Password must be at least 8 characters",
+    "result": "PASS"
+  },
+  {
+    "id": "R26",
+    "category": "invalid",
+    "description": "Invalid role value on a login",
+    "input": "role 'ROOT'",
+    "expected": "check violation ck_user_account_role",
+    "actual": "rejected [23514] ck_user_account_role - new row for relation \"user_account\" violates check constraint \"ck_user_account_role\"",
+    "result": "PASS"
+  },
+  {
+    "id": "R27",
+    "category": "security",
+    "description": "Stored passwords are bcrypt hashes, never plain text",
+    "input": "inspect user_account.password_hash as owner",
+    "expected": "all start with $2",
+    "actual": "0 rows are not bcrypt",
+    "result": "PASS"
+  },
+  {
+    "id": "R28",
+    "category": "security",
+    "description": "Login function: correct password",
+    "input": "fn_login('priya.sharma','Welcome@123')",
+    "expected": "1 row, role EMPLOYEE",
+    "actual": "{'emp_id': 3, 'role': 'EMPLOYEE', 'full_name': 'Priya Sharma'}",
+    "result": "PASS"
+  },
+  {
+    "id": "R29",
+    "category": "security",
+    "description": "Login function: wrong password",
+    "input": "fn_login('priya.sharma','x')",
+    "expected": "0 rows",
+    "actual": "0 rows",
+    "result": "PASS"
+  },
+  {
+    "id": "R30",
+    "category": "security",
+    "description": "Login function: SQL-injection style username",
+    "input": "' OR '1'='1",
+    "expected": "0 rows",
+    "actual": "0 rows",
+    "result": "PASS"
+  },
+  {
+    "id": "T01",
+    "category": "transaction",
+    "description": "Payroll run is all-or-nothing: one employee without a salary aborts the whole month",
+    "input": "fn_generate_payroll(Nov 2026) with a 13th employee lacking a salary structure",
+    "expected": "error, then 0 rows written",
+    "actual": "error: 'Employee EMP095 has no salary structure for Nov 2026'; after ROLLBACK: 0 Nov payslips, 0 temp employees remain",
+    "result": "PASS"
+  },
+  {
+    "id": "T02",
+    "category": "transaction",
+    "description": "Failed salary revision rolls back the half-finished change",
+    "input": "close old row, then insert basic_pay = -10",
+    "expected": "old structure is open again after ROLLBACK",
+    "actual": "insert failed on ck_salary_basic; after ROLLBACK old structure effective_to = None",
+    "result": "PASS"
+  },
+  {
+    "id": "T03",
+    "category": "transaction",
+    "description": "COMMIT makes a salary revision durable and the audit trail records WHO did it",
+    "input": "HR (emp 1) revises EMP005 through the app layer",
+    "expected": "new session sees 41,000; audit_log names app user 1",
+    "actual": "COMMIT visible to a new session (basic 41000.00); audit row: INSERT by app user #1 via payroll_app",
+    "result": "PASS"
+  },
+  {
+    "id": "T04",
+    "category": "transaction",
+    "description": "Creating an employee is atomic: employee + salary + login, the 3rd step fails",
+    "input": "app-layer transaction, password 'short'",
+    "expected": "nothing is saved (no orphan employee or salary)",
+    "actual": "step 3 failed ('Password must be at least 8 characters'); employee rows left: 0, orphan salary rows: 0",
+    "result": "PASS"
+  },
+  {
+    "id": "A01",
+    "category": "valid",
+    "description": "HR login with correct credentials",
+    "input": "meera.iyer / Admin@123",
+    "expected": "302 to the home page",
+    "actual": "302 -> /",
+    "result": "PASS"
+  },
+  {
+    "id": "A02",
+    "category": "valid",
+    "description": "Employee login with correct credentials",
+    "input": "priya.sharma / Welcome@123",
+    "expected": "302 to the home page",
+    "actual": "302",
+    "result": "PASS"
+  },
+  {
+    "id": "A03",
+    "category": "invalid",
+    "description": "Wrong password",
+    "input": "priya.sharma / wrong",
+    "expected": "401, no session",
+    "actual": "401",
+    "result": "PASS"
+  },
+  {
+    "id": "A04",
+    "category": "invalid",
+    "description": "Unknown user",
+    "input": "nobody.here / x",
+    "expected": "401, no session",
+    "actual": "401",
+    "result": "PASS"
+  },
+  {
+    "id": "A05",
+    "category": "invalid",
+    "description": "SQL-injection in the username field",
+    "input": "' OR '1'='1' -- / x",
+    "expected": "401, no session",
+    "actual": "401",
+    "result": "PASS"
+  },
+  {
+    "id": "A06",
+    "category": "security",
+    "description": "Unauthenticated user is sent to the login page",
+    "input": "GET /hr/ without a session",
+    "expected": "302 to /login",
+    "actual": "302 -> /login?next=/hr/",
+    "result": "PASS"
+  },
+  {
+    "id": "A07",
+    "category": "security",
+    "description": "Open-redirect attempt after login is ignored",
+    "input": "next=//evil.example",
+    "expected": "redirects to /, not the external host",
+    "actual": "-> /",
+    "result": "PASS"
+  },
+  {
+    "id": "A08",
+    "category": "security",
+    "description": "POST without a CSRF token is refused",
+    "input": "POST /hr/attendance with no token",
+    "expected": "400",
+    "actual": "400",
+    "result": "PASS"
+  },
+  {
+    "id": "A09",
+    "category": "security",
+    "description": "Employee requests HR page /hr/",
+    "input": "GET /hr/ as priya.sharma",
+    "expected": "403 Access denied",
+    "actual": "403",
+    "result": "PASS"
+  },
+  {
+    "id": "A10",
+    "category": "security",
+    "description": "Employee requests HR page /hr/employees",
+    "input": "GET /hr/employees as priya.sharma",
+    "expected": "403 Access denied",
+    "actual": "403",
+    "result": "PASS"
+  },
+  {
+    "id": "A11",
+    "category": "security",
+    "description": "Employee requests HR page /hr/employees/new",
+    "input": "GET /hr/employees/new as priya.sharma",
+    "expected": "403 Access denied",
+    "actual": "403",
+    "result": "PASS"
+  },
+  {
+    "id": "A12",
+    "category": "security",
+    "description": "Employee requests HR page /hr/payroll",
+    "input": "GET /hr/payroll as priya.sharma",
+    "expected": "403 Access denied",
+    "actual": "403",
+    "result": "PASS"
+  },
+  {
+    "id": "A13",
+    "category": "security",
+    "description": "Employee requests HR page /hr/reports/attendance",
+    "input": "GET /hr/reports/attendance as priya.sharma",
+    "expected": "403 Access denied",
+    "actual": "403",
+    "result": "PASS"
+  },
+  {
+    "id": "A14",
+    "category": "security",
+    "description": "Employee requests HR page /hr/audit",
+    "input": "GET /hr/audit as priya.sharma",
+    "expected": "403 Access denied",
+    "actual": "403",
+    "result": "PASS"
+  },
+  {
+    "id": "A15",
+    "category": "security",
+    "description": "Employee requests HR page /hr/slip/1",
+    "input": "GET /hr/slip/1 as priya.sharma",
+    "expected": "403 Access denied",
+    "actual": "403",
+    "result": "PASS"
+  },
+  {
+    "id": "A16",
+    "category": "security",
+    "description": "Employee tries to WRITE through an HR endpoint",
+    "input": "POST /hr/attendance as employee (valid CSRF)",
+    "expected": "403",
+    "actual": "403",
+    "result": "PASS"
+  },
+  {
+    "id": "A17",
+    "category": "security",
+    "description": "Employee tries to run payroll",
+    "input": "POST /hr/payroll/run as employee",
+    "expected": "403",
+    "actual": "403",
+    "result": "PASS"
+  },
+  {
+    "id": "A18",
+    "category": "security",
+    "description": "Employee opens ANOTHER employee's payslip by changing the id in the URL",
+    "input": "GET /me/payslips/1 as priya (emp 3)",
+    "expected": "404",
+    "actual": "404",
+    "result": "PASS"
+  },
+  {
+    "id": "A19",
+    "category": "valid",
+    "description": "Employee opens their OWN payslip",
+    "input": "GET /me/payslips/3",
+    "expected": "200 and shows the net pay",
+    "actual": "200",
+    "result": "PASS"
+  },
+  {
+    "id": "A20",
+    "category": "security",
+    "description": "HR has no employee self-service pages",
+    "input": "GET /me/ as HR",
+    "expected": "403",
+    "actual": "403",
+    "result": "PASS"
+  },
+  {
+    "id": "A21",
+    "category": "security",
+    "description": "Employee CSV export contains only their own payslips",
+    "input": "GET /me/payslips?format=csv",
+    "expected": "3 data rows, no other employee",
+    "actual": "3 data rows",
+    "result": "PASS"
+  },
+  {
+    "id": "A22",
+    "category": "security",
+    "description": "Security headers present",
+    "input": "GET /login",
+    "expected": "nosniff, DENY framing, no-store",
+    "actual": {
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "Cache-Control": "no-store"
+    },
+    "result": "PASS"
+  },
+  {
+    "id": "A23",
+    "category": "invalid",
+    "description": "HR adds an employee with NEGATIVE basic pay",
+    "input": "basic_pay = -100",
+    "expected": "friendly error; nothing saved",
+    "actual": "message shown; employees named EMP098 afterwards: 0",
+    "result": "PASS"
+  },
+  {
+    "id": "A24",
+    "category": "valid",
+    "description": "HR adds an employee with valid data",
+    "input": "EMP098 Neha Bose, basic 52,000",
+    "expected": "created with salary and login",
+    "actual": "salary rows 1, login rows 1",
+    "result": "PASS"
+  },
+  {
+    "id": "A25",
+    "category": "invalid",
+    "description": "HR adds an employee with a duplicate e-mail",
+    "input": "same e-mail as EMP098",
+    "expected": "friendly error; nothing saved",
+    "actual": "message shown",
+    "result": "PASS"
+  },
+  {
+    "id": "A26",
+    "category": "valid",
+    "description": "New employee can sign in; then HR deactivates them and sign-in stops working",
+    "input": "login, deactivate, login again",
+    "expected": "302 then 401",
+    "actual": "302 then 401",
+    "result": "PASS"
+  },
+  {
+    "id": "A27",
+    "category": "valid",
+    "description": "HR records attendance",
+    "input": "EMP004 on 2026-11-18",
+    "expected": "'Attendance recorded'",
+    "actual": "recorded",
+    "result": "PASS"
+  },
+  {
+    "id": "A28",
+    "category": "invalid",
+    "description": "HR records the SAME attendance twice (duplicate entry)",
+    "input": "EMP004 on 2026-11-18 again",
+    "expected": "friendly 'duplicate' error",
+    "actual": "duplicate message shown",
+    "result": "PASS"
+  },
+  {
+    "id": "A29",
+    "category": "invalid",
+    "description": "HR records attendance on a weekend",
+    "input": "2026-11-14",
+    "expected": "friendly weekend error",
+    "actual": "weekend message shown",
+    "result": "PASS"
+  },
+  {
+    "id": "A30",
+    "category": "invalid",
+    "description": "Present with no check-in time through the UI",
+    "input": "status PRESENT, empty time",
+    "expected": "friendly error",
+    "actual": "message shown",
+    "result": "PASS"
+  },
+  {
+    "id": "A31",
+    "category": "invalid",
+    "description": "HR approves two overlapping leave requests: the second is refused",
+    "input": "EMP005: 23-24 Nov approved, then 24-25 Nov",
+    "expected": "second approval rejected",
+    "actual": "first approved; second refused: 'overlaps approved leave'",
+    "result": "PASS"
+  },
+  {
+    "id": "A32",
+    "category": "valid",
+    "description": "Payroll page: generate drafts for a new month; finalized month is untouched",
+    "input": "POST generate for 2026-11 and 2026-10",
+    "expected": "Nov created, Oct 0 rows",
+    "actual": "Nov drafts generated; re-generating finalized Oct touched 0 rows",
+    "result": "PASS"
+  },
+  {
+    "id": "A33",
+    "category": "invalid",
+    "description": "Payroll run for a future month",
+    "input": "month 2027-06",
+    "expected": "friendly error and 'rolled back'",
+    "actual": "message shown",
+    "result": "PASS"
+  },
+  {
+    "id": "A34",
+    "category": "security",
+    "description": "Repeated failed logins are throttled",
+    "input": "7 wrong passwords for one username",
+    "expected": "401 x5 then 429",
+    "actual": "status codes: [401, 401, 401, 401, 401, 429, 429]",
+    "result": "PASS"
+  }
+]

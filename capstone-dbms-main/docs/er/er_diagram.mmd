@@ -1,0 +1,143 @@
+erDiagram
+    employee |o--o{ leave_request : "decides"
+    statutory_config ||--o{ tax_slab : "defines"
+    department ||--o{ employee : "employs"
+    designation ||--o{ employee : "classifies"
+    shift ||--o{ employee : "schedules"
+    employee |o--o{ employee : "manages"
+    employee ||--o| user_account : "has login"
+    employee ||--o{ attendance : "has"
+    employee ||--o{ leave_request : "applies for"
+    leave_type ||--o{ leave_request : "categorises"
+    employee ||--o{ salary : "is paid via"
+    employee ||--o{ payroll : "receives"
+    salary ||--o{ payroll : "priced by"
+    attendance {
+        bigint attendance_id PK
+        int emp_id FK
+        date att_date
+        time check_in
+        time check_out
+        varchar status
+        varchar remarks
+    }
+    audit_log {
+        bigint audit_id PK
+        varchar table_name
+        text record_id
+        varchar action
+        text changed_by
+        int app_user_id
+        timestamptz changed_at
+        jsonb old_data
+        jsonb new_data
+    }
+    department {
+        int dept_id PK
+        varchar dept_name
+    }
+    designation {
+        int designation_id PK
+        varchar title
+    }
+    employee {
+        int emp_id PK
+        varchar emp_code
+        varchar first_name
+        varchar last_name
+        varchar email
+        varchar phone
+        date hire_date
+        date exit_date
+        varchar status
+        int dept_id FK
+        int designation_id FK
+        int shift_id FK
+        int manager_id FK
+    }
+    holiday {
+        int holiday_id PK
+        date holiday_date
+        varchar holiday_name
+    }
+    leave_request {
+        int leave_id PK
+        int emp_id FK
+        int leave_type_id FK
+        date start_date
+        date end_date
+        varchar reason
+        varchar status
+        timestamptz applied_on
+        int decided_by FK
+        timestamptz decided_on
+    }
+    leave_type {
+        int leave_type_id PK
+        varchar code
+        varchar type_name
+        boolean is_paid
+        numeric annual_quota
+    }
+    payroll {
+        bigint payroll_id PK
+        int emp_id FK
+        int salary_id FK
+        date pay_month
+        smallint working_days
+        numeric days_present
+        numeric paid_leave_days
+        numeric lop_days
+        numeric basic_earned
+        numeric hra_earned
+        numeric allowance_earned
+        numeric gross_earned
+        numeric pf_deduction
+        numeric tax_deduction
+        numeric other_deductions
+        numeric total_deductions
+        numeric net_pay
+        varchar status
+        timestamptz generated_on
+        timestamptz finalized_on
+        date paid_on
+    }
+    salary {
+        int salary_id PK
+        int emp_id FK
+        numeric basic_pay
+        numeric hra
+        numeric other_allowance
+        date effective_from
+        date effective_to
+    }
+    shift {
+        int shift_id PK
+        varchar shift_name
+        time start_time
+        time end_time
+        smallint grace_minutes
+    }
+    statutory_config {
+        varchar fiscal_year PK
+        numeric standard_deduction
+        numeric rebate_threshold
+        numeric cess_rate
+        numeric pf_rate
+        numeric pf_wage_ceiling
+    }
+    tax_slab {
+        int slab_id PK
+        varchar fiscal_year FK
+        numeric lower_limit
+        numeric upper_limit
+        numeric rate_percent
+    }
+    user_account {
+        int emp_id PK,FK
+        varchar username
+        text password_hash
+        varchar role
+        boolean is_active
+        timestamptz last_login
+    }

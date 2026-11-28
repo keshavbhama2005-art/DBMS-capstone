@@ -1,0 +1,77 @@
+SELECT * FROM rpt_monthly_attendance_summary(DATE '2026-03-01')
+
+Subquery Scan on "*SELECT*" (actual time=26.765..113.535 rows=1500 loops=1)
+  Buffers: shared hit=41309
+  ->  Nested Loop Left Join (actual time=26.724..113.295 rows=1500 loops=1)
+        Buffers: shared hit=41309
+        ->  Nested Loop Left Join (actual time=26.202..59.838 rows=1500 loops=1)
+              Buffers: shared hit=37577
+              ->  Nested Loop (actual time=26.113..28.263 rows=1500 loops=1)
+                    Buffers: shared hit=59
+                    ->  Nested Loop (actual time=26.098..27.732 rows=1500 loops=1)
+                          Buffers: shared hit=53
+                          ->  Index Scan using uq_employee_code on employee e (actual time=26.043..27.064 rows=1500 loops=1)
+                                Filter: (((exit_date IS NULL) OR (exit_date >= (date_trunc('month'::text, ('2026-03-01'::date)::timestamp with time zone))::date)) AND (hire_date <= ((date_trunc('month'::text, ('2026-03-01'::date)::timestamp with time zone) + '1 mon -1 days'::interval))::date))
+                                Buffers: shared hit=29
+                          ->  Memoize (actual time=0.000..0.000 rows=1 loops=1500)
+                                Cache Key: e.dept_id
+                                Cache Mode: logical
+                                Hits: 1488  Misses: 12  Evictions: 0  Overflows: 0  Memory Usage: 2kB
+                                Buffers: shared hit=24
+                                ->  Index Scan using pk_department on department d (actual time=0.003..0.003 rows=1 loops=12)
+                                      Index Cond: (dept_id = e.dept_id)
+                                      Buffers: shared hit=24
+                    ->  Memoize (actual time=0.000..0.000 rows=1 loops=1500)
+                          Cache Key: e.shift_id
+                          Cache Mode: logical
+                          Hits: 1497  Misses: 3  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                          Buffers: shared hit=6
+                          ->  Index Scan using pk_shift on shift s (actual time=0.004..0.004 rows=1 loops=3)
+                                Index Cond: (shift_id = e.shift_id)
+                                Buffers: shared hit=6
+              ->  Aggregate (actual time=0.021..0.021 rows=1 loops=1500)
+                    Buffers: shared hit=37518
+                    ->  Bitmap Heap Scan on attendance x (actual time=0.006..0.016 rows=22 loops=1500)
+                          Recheck Cond: ((emp_id = e.emp_id) AND (att_date >= (date_trunc('month'::text, ('2026-03-01'::date)::timestamp with time zone))::date) AND (att_date < ((date_trunc('month'::text, ('2026-03-01'::date)::timestamp with time zone) + '1 mon'::interval))::date))
+                          Heap Blocks: exact=33000
+                          Buffers: shared hit=37518
+                          ->  Bitmap Index Scan on uq_attendance_emp_date (actual time=0.004..0.004 rows=22 loops=1500)
+                                Index Cond: ((emp_id = e.emp_id) AND (att_date >= (date_trunc('month'::text, ('2026-03-01'::date)::timestamp with time zone))::date) AND (att_date < ((date_trunc('month'::text, ('2026-03-01'::date)::timestamp with time zone) + '1 mon'::interval))::date))
+                                Buffers: shared hit=4518
+        ->  Aggregate (actual time=0.004..0.004 rows=1 loops=1500)
+              Buffers: shared hit=3728
+              ->  Sort (actual time=0.004..0.004 rows=0 loops=1500)
+                    Sort Key: g.d
+                    Sort Method: quicksort  Memory: 25kB
+                    Buffers: shared hit=3728
+                    ->  Hash Anti Join (actual time=0.003..0.004 rows=0 loops=1500)
+                          Hash Cond: ((g.d)::date = h.holiday_date)
+                          Buffers: shared hit=3728
+                          ->  Nested Loop (actual time=0.003..0.003 rows=0 loops=1500)
+                                Buffers: shared hit=3728
+                                ->  Nested Loop (actual time=0.002..0.002 rows=0 loops=1500)
+                                      Buffers: shared hit=3728
+                                      ->  Bitmap Heap Scan on leave_request l (actual time=0.002..0.002 rows=0 loops=1500)
+                                            Recheck Cond: ((emp_id = e.emp_id) AND (start_date <= ((date_trunc('month'::text, ('2026-03-01'::date)::timestamp with time zone) + '1 mon -1 days'::interval))::date) AND (end_date >= (date_trunc('month'::text, ('2026-03-01'::date)::timestamp with time zone))::date) AND ((status)::text = 'APPROVED'::text))
+                                            Heap Blocks: exact=688
+                                            Buffers: shared hit=3722
+                                            ->  Bitmap Index Scan on ix_leave_approved_range (actual time=0.001..0.001 rows=0 loops=1500)
+                                                  Index Cond: ((emp_id = e.emp_id) AND (start_date <= ((date_trunc('month'::text, ('2026-03-01'::date)::timestamp with time zone) + '1 mon -1 days'::interval))::date) AND (end_date >= (date_trunc('month'::text, ('2026-03-01'::date)::timestamp with time zone))::date))
+                                                  Buffers: shared hit=3034
+                                      ->  Memoize (actual time=0.000..0.000 rows=1 loops=688)
+                                            Cache Key: l.leave_type_id
+                                            Cache Mode: logical
+                                            Hits: 685  Misses: 3  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                                            Buffers: shared hit=6
+                                            ->  Index Scan using pk_leave_type on leave_type lt (actual time=0.003..0.003 rows=1 loops=3)
+                                                  Index Cond: (leave_type_id = l.leave_type_id)
+                                                  Buffers: shared hit=6
+                                ->  Function Scan on generate_series g (actual time=0.001..0.001 rows=1 loops=688)
+                                      Filter: (EXTRACT(isodow FROM d) < '6'::numeric)
+                          ->  Hash (actual time=0.002..0.003 rows=0 loops=1)
+                                Buckets: 1024  Batches: 1  Memory Usage: 8kB
+                                ->  Seq Scan on holiday h (actual time=0.001..0.001 rows=0 loops=1)
+Planning:
+  Buffers: shared hit=11
+Planning Time: 1.133 ms
+Execution Time: 117.390 ms

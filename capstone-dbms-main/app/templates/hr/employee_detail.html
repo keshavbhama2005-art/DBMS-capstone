@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}{{ emp.first_name }} {{ emp.last_name }}{% endblock %}
+{% block content %}
+<div class="crumb"><a href="{{ url_for('hr.employees') }}">&larr; Employees</a></div>
+<div class="head"><div><h1>{{ emp.first_name }} {{ emp.last_name }} <span class="badge b-{{ emp.status }}" style="vertical-align:middle">{{ emp.status }}</span></h1>
+  <p>{{ emp.emp_code }} &middot; {{ emp.title }}, {{ emp.dept_name }}</p></div></div>
+
+<div class="grid g2">
+  <div class="card"><h2>Profile</h2>
+    <dl class="kv">
+      <dt>E-mail</dt><dd>{{ emp.email }}</dd><dt>Phone</dt><dd>{{ emp.phone or '-' }}</dd>
+      <dt>Joined</dt><dd>{{ fmt_cell(emp.hire_date, 'date') }}</dd>
+      {% if emp.exit_date %}<dt>Exit date</dt><dd>{{ fmt_cell(emp.exit_date, 'date') }}</dd>{% endif %}
+      <dt>Shift</dt><dd>{{ emp.shift_name }} ({{ fmt_cell(emp.start_time, 'time') }}-{{ fmt_cell(emp.end_time, 'time') }}, grace {{ emp.grace_minutes }} min)</dd>
+      <dt>Reports to</dt><dd>{{ emp.manager_name or '-' }}</dd>
+      <dt>Login</dt><dd>{{ emp.username or 'none' }} {% if emp.role %}<span class="chip">{{ emp.role }}</span>{% endif %}</dd>
+    </dl>
+    <details class="fold"><summary>Edit details</summary>
+      <form method="post" action="{{ url_for('hr.employee_edit', emp_id=emp.emp_id) }}" style="margin-top:.8rem">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="formgrid">
+          <label>First name <input name="first_name" value="{{ emp.first_name }}" required></label>
+          <label>Last name <input name="last_name" value="{{ emp.last_name }}" required></label>
+          <label>E-mail <input type="email" name="email" value="{{ emp.email }}" required></label>
+          <label>Phone <input name="phone" value="{{ emp.phone or '' }}"></label>
+          <label>Department <select name="dept_id">{% for d in depts %}<option value="{{ d.dept_id }}" {{ 'selected' if d.dept_id == emp.dept_id }}>{{ d.dept_name }}</option>{% endfor %}</select></label>
+          <label>Designation <select name="designation_id">{% for g in desigs %}<option value="{{ g.designation_id }}" {{ 'selected' if g.designation_id == emp.designation_id }}>{{ g.title }}</option>{% endfor %}</select></label>
+          <label>Shift <select name="shift_id">{% for s in shifts %}<option value="{{ s.shift_id }}" {{ 'selected' if s.shift_id == emp.shift_id }}>{{ s.shift_name }}</option>{% endfor %}</select></label>
+          <label>Reports to <select name="manager_id"><option value="">- none -</option>{% for m in managers if m.emp_id != emp.emp_id %}<option value="{{ m.emp_id }}" {{ 'selected' if m.emp_id == emp.manager_id }}>{{ m.emp_code }} - {{ m.name }}</option>{% endfor %}</select></label>
+        </div>
+        <p><button class="btn sm" type="submit">Save changes</button></p>
+      </form></details>
+    {% if emp.status == 'ACTIVE' %}
+    <details class="fold"><summary>Record exit</summary>
+      <form method="post" action="{{ url_for('hr.employee_deactivate', emp_id=emp.emp_id) }}" class="inline" style="margin-top:.8rem">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label>Last working day <input type="date" name="exit_date" value="{{ today }}" required></label>
+        <button class="btn danger sm" type="submit" onclick="return confirm('Mark this employee inactive and disable their login?')">Mark inactive</button>
+      </form></details>
+    {% endif %}
+  </div>
+
+  <div class="card"><h2>Salary history</h2>
+    <table><thead><tr><th>From</th><th>To</th><th class="num">Basic</th><th class="num">HRA</th><th class="num">Allowance</th><th class="num">Gross</th></tr></thead>
+      <tbody>{% for s in salaries %}<tr><td>{{ fmt_cell(s.effective_from, 'date') }}</td><td>{{ fmt_cell(s.effective_to, 'date') if s.effective_to else 'current' }}</td>
+        <td class="num">{{ s.basic_pay | inr }}</td><td class="num">{{ s.hra | inr }}</td><td class="num">{{ s.other_allowance | inr }}</td>
+        <td class="num">{{ (s.basic_pay + s.hra + s.other_allowance) | inr }}</td></tr>{% endfor %}</tbody></table>
+    <details class="fold"><summary>Revise salary</summary>
+      <form method="post" action="{{ url_for('hr.salary_revise', emp_id=emp.emp_id) }}" style="margin-top:.8rem">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="formgrid">
+          <label>New basic (&#8377;) <input type="number" step="0.01" name="basic_pay" required></label>
+          <label>HRA (&#8377;) <input type="number" step="0.01" name="hra" value="0"></label>
+          <label>Allowance (&#8377;) <input type="number" step="0.01" name="other_allowance" value="0"></label>
+          <label>Effective from <input type="date" name="effective_from" value="{{ today }}" required></label>
+        </div>
+        <p class="muted small">The current structure is closed the day before. Finalized payslips never change.</p>
+        <button class="btn sm" type="submit">Apply revision</button>
+      </form></details>
+  </div>
+</div>
+
+<div class="grid g2">
+  <div class="card"><h2>Payslips</h2>
+    {% if slips %}<table><thead><tr><th>Month</th><th class="num">Gross</th><th class="num">Net</th><th>Status</th></tr></thead>
+      <tbody>{% for s in slips %}<tr class="link" onclick="location.href='{{ url_for('hr.slip', payroll_id=s.payroll_id) }}'">
+        <td><a href="{{ url_for('hr.slip', payroll_id=s.payroll_id) }}">{{ s.pay_period }}</a></td><td class="num">{{ s.gross_earned | inr }}</td>
+        <td class="num">{{ s.net_pay | inr }}</td><td><span class="badge b-{{ s.status }}">{{ s.status }}</span></td></tr>{% endfor %}</tbody></table>
+    {% else %}<p class="muted">No payslips yet.</p>{% endif %}</div>
+  <div class="card"><h2>Recent leave</h2>
+    {% if leaves %}<table><thead><tr><th>Type</th><th>From</th><th>To</th><th>Status</th></tr></thead>
+      <tbody>{% for l in leaves %}<tr><td>{{ l.type_name }}</td><td>{{ fmt_cell(l.start_date, 'date') }}</td><td>{{ fmt_cell(l.end_date, 'date') }}</td>
+        <td><span class="badge b-{{ l.status }}">{{ l.status }}</span></td></tr>{% endfor %}</tbody></table>
+    {% else %}<p class="muted">No leave requests.</p>{% endif %}</div>
+</div>
+{% endblock %}

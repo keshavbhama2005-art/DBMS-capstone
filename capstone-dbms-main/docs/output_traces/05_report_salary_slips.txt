@@ -1,0 +1,135 @@
+### Salary slip: EMP002, 2026-10-01
+-[ RECORD 1 ]-------+--------------------
+emp_code            | EMP002
+employee_name       | Arjun Nair
+dept_name           | Engineering
+designation         | Engineering Manager
+pay_period          | Oct 2026
+status              | FINALIZED
+working_days        | 20
+days_present        | 19.0
+paid_leave_days     | 1.0
+lop_days            | 0.0
+basic_structure     | 95000.00
+hra_structure       | 38000.00
+allowance_structure | 27000.00
+basic_earned        | 95000.00
+hra_earned          | 38000.00
+allowance_earned    | 27000.00
+gross_earned        | 160000.00
+pf_deduction        | 1800.00
+tax_deduction       | 14646.67
+total_deductions    | 16446.67
+net_pay             | 143553.33
+ytd_gross           | 460952.38
+ytd_tax             | 43940.01
+ytd_net             | 411612.37
+
+### Salary slip: EMP004, 2026-08-01
+-[ RECORD 1 ]-------+------------------
+emp_code            | EMP004
+employee_name       | Karthik Reddy
+dept_name           | Engineering
+designation         | Software Engineer
+pay_period          | Aug 2026
+status              | PAID
+working_days        | 21
+days_present        | 19.0
+paid_leave_days     | 0.0
+lop_days            | 2.0
+basic_structure     | 45000.00
+hra_structure       | 18000.00
+allowance_structure | 12000.00
+basic_earned        | 40714.29
+hra_earned          | 16285.71
+allowance_earned    | 10857.14
+gross_earned        | 67857.14
+pf_deduction        | 1800.00
+tax_deduction       | 0.00
+total_deductions    | 1800.00
+net_pay             | 66057.14
+ytd_gross           | 67857.14
+ytd_tax             | 0.00
+ytd_net             | 66057.14
+
+### Salary slip: EMP004, 2026-09-01
+-[ RECORD 1 ]-------+------------------
+emp_code            | EMP004
+employee_name       | Karthik Reddy
+dept_name           | Engineering
+designation         | Software Engineer
+pay_period          | Sep 2026
+status              | PAID
+working_days        | 21
+days_present        | 18.0
+paid_leave_days     | 2.0
+lop_days            | 1.0
+basic_structure     | 50000.00
+hra_structure       | 20000.00
+allowance_structure | 13000.00
+basic_earned        | 47619.05
+hra_earned          | 19047.62
+allowance_earned    | 12380.95
+gross_earned        | 79047.62
+pf_deduction        | 1800.00
+tax_deduction       | 0.00
+total_deductions    | 1800.00
+net_pay             | 77247.62
+ytd_gross           | 146904.76
+ytd_tax             | 0.00
+ytd_net             | 143304.76
+
+### Salary slip: EMP012, 2026-08-01
+-[ RECORD 1 ]-------+------------------
+emp_code            | EMP012
+employee_name       | Aditya Joshi
+dept_name           | Customer Support
+designation         | Support Associate
+pay_period          | Aug 2026
+status              | PAID
+working_days        | 21
+days_present        | 11.0
+paid_leave_days     | 0.0
+lop_days            | 0.0
+basic_structure     | 20000.00
+hra_structure       | 8000.00
+allowance_structure | 4000.00
+basic_earned        | 10476.19
+hra_earned          | 4190.48
+allowance_earned    | 2095.24
+gross_earned        | 16761.91
+pf_deduction        | 1257.14
+tax_deduction       | 0.00
+total_deductions    | 1257.14
+net_pay             | 15504.77
+ytd_gross           | 16761.91
+ytd_tax             | 0.00
+ytd_net             | 15504.77
+
+### Salary slip: EMP005, 2026-10-01
+-[ RECORD 1 ]-------+---------------
+emp_code            | EMP005
+employee_name       | Sneha Kulkarni
+dept_name           | Engineering
+designation         | QA Engineer
+pay_period          | Oct 2026
+status              | FINALIZED
+working_days        | 20
+days_present        | 17.5
+paid_leave_days     | 0.0
+lop_days            | 2.5
+basic_structure     | 38000.00
+hra_structure       | 15200.00
+allowance_structure | 8800.00
+basic_earned        | 33250.00
+hra_earned          | 13300.00
+allowance_earned    | 7700.00
+gross_earned        | 54250.00
+pf_deduction        | 1800.00
+tax_deduction       | 0.00
+total_deductions    | 1800.00
+net_pay             | 52450.00
+ytd_gross           | 172345.23
+ytd_tax             | 0.00
+ytd_net             | 166945.23
+

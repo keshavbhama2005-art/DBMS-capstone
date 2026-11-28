@@ -1,0 +1,51 @@
+SELECT * FROM rpt_late_marks_summary(DATE '2026-03-01', DATE '2026-03-31')
+
+Sort (actual time=19.465..19.528 rows=1456 loops=1)
+  Sort Key: (count(*)) DESC, (("*SELECT*".emp_code)::character varying)
+  Sort Method: quicksort  Memory: 181kB
+  Buffers: shared hit=191
+  ->  HashAggregate (actual time=18.244..18.814 rows=1456 loops=1)
+        Group Key: "*SELECT*".emp_id, ("*SELECT*".emp_code)::character varying, "*SELECT*"."?column?", "*SELECT*".dept_name
+        Batches: 1  Memory Usage: 1169kB
+        Buffers: shared hit=191
+        ->  Subquery Scan on "*SELECT*" (actual time=16.119..16.781 rows=5320 loops=1)
+              Buffers: shared hit=191
+              ->  Sort (actual time=16.117..16.306 rows=5320 loops=1)
+                    Sort Key: a.att_date, e.emp_code
+                    Sort Method: quicksort  Memory: 612kB
+                    Buffers: shared hit=191
+                    ->  Hash Join (actual time=0.448..13.688 rows=5320 loops=1)
+                          Hash Cond: (e.dept_id = d.dept_id)
+                          Buffers: shared hit=191
+                          ->  Hash Join (actual time=0.432..11.911 rows=5320 loops=1)
+                                Hash Cond: (e.shift_id = s.shift_id)
+                                Join Filter: (a.check_in > (s.start_time + make_interval(0, 0, 0, 0, 0, (s.grace_minutes)::integer, '0'::double precision)))
+                                Rows Removed by Join Filter: 27680
+                                Buffers: shared hit=190
+                                ->  Hash Join (actual time=0.424..7.677 rows=33000 loops=1)
+                                      Hash Cond: (a.emp_id = e.emp_id)
+                                      Buffers: shared hit=189
+                                      ->  Index Only Scan using ix_attendance_date_cover on attendance a (actual time=0.009..3.087 rows=33000 loops=1)
+                                            Index Cond: ((att_date >= '2026-03-01'::date) AND (att_date <= '2026-03-31'::date))
+                                            Filter: ((status)::text <> 'ABSENT'::text)
+                                            Heap Fetches: 0
+                                            Buffers: shared hit=167
+                                      ->  Hash (actual time=0.411..0.412 rows=1500 loops=1)
+                                            Buckets: 2048  Batches: 1  Memory Usage: 122kB
+                                            Buffers: shared hit=22
+                                            ->  Seq Scan on employee e (actual time=0.003..0.163 rows=1500 loops=1)
+                                                  Buffers: shared hit=22
+                                ->  Hash (actual time=0.003..0.003 rows=3 loops=1)
+                                      Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                      Buffers: shared hit=1
+                                      ->  Seq Scan on shift s (actual time=0.002..0.002 rows=3 loops=1)
+                                            Buffers: shared hit=1
+                          ->  Hash (actual time=0.009..0.010 rows=12 loops=1)
+                                Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                Buffers: shared hit=1
+                                ->  Seq Scan on department d (actual time=0.004..0.005 rows=12 loops=1)
+                                      Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=23
+Planning Time: 0.587 ms
+Execution Time: 19.653 ms

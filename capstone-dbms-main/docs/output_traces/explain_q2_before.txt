@@ -1,0 +1,38 @@
+SELECT * FROM rpt_late_marks(DATE '2026-03-09', DATE '2026-03-15')
+
+Subquery Scan on "*SELECT*" (actual time=5.497..5.668 rows=1275 loops=1)
+  Buffers: shared hit=12024
+  ->  Sort (actual time=5.496..5.542 rows=1275 loops=1)
+        Sort Key: a.att_date, e.emp_code
+        Sort Method: quicksort  Memory: 192kB
+        Buffers: shared hit=12024
+        ->  Nested Loop (actual time=0.023..4.822 rows=1275 loops=1)
+              Join Filter: (a.check_in > (s.start_time + make_interval(0, 0, 0, 0, 0, (s.grace_minutes)::integer, '0'::double precision)))
+              Rows Removed by Join Filter: 6225
+              Buffers: shared hit=12024
+              ->  Hash Join (actual time=0.013..0.526 rows=1500 loops=1)
+                    Hash Cond: (e.dept_id = d.dept_id)
+                    Buffers: shared hit=24
+                    ->  Hash Join (actual time=0.005..0.343 rows=1500 loops=1)
+                          Hash Cond: (e.shift_id = s.shift_id)
+                          Buffers: shared hit=23
+                          ->  Seq Scan on employee e (actual time=0.001..0.090 rows=1500 loops=1)
+                                Buffers: shared hit=22
+                          ->  Hash (actual time=0.002..0.003 rows=3 loops=1)
+                                Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                Buffers: shared hit=1
+                                ->  Seq Scan on shift s (actual time=0.001..0.001 rows=3 loops=1)
+                                      Buffers: shared hit=1
+                    ->  Hash (actual time=0.006..0.006 rows=12 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                          Buffers: shared hit=1
+                          ->  Seq Scan on department d (actual time=0.003..0.004 rows=12 loops=1)
+                                Buffers: shared hit=1
+              ->  Index Scan using uq_attendance_emp_date on attendance a (actual time=0.001..0.002 rows=5 loops=1500)
+                    Index Cond: ((emp_id = e.emp_id) AND (att_date >= '2026-03-09'::date) AND (att_date <= '2026-03-15'::date))
+                    Filter: ((status)::text <> 'ABSENT'::text)
+                    Buffers: shared hit=12000
+Planning:
+  Buffers: shared hit=1
+Planning Time: 0.295 ms
+Execution Time: 5.753 ms

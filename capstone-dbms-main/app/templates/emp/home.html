@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}My page{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Hello, {{ me.name.split(' ')[0] }}</h1>
+  <p>{{ me.title }}, {{ me.dept_name }} &middot; {{ me.emp_code }}. You can view your own records here; changes go through HR.</p></div></div>
+
+<div class="grid g4" style="margin-bottom:1.1rem">
+  {% if summary %}
+  <div class="card stat"><div class="v">{{ fmt_cell(summary.attendance_pct, 'num') }}%</div><div class="l">Attendance, {{ month.strftime('%B %Y') }}</div></div>
+  <div class="card stat"><div class="v">{{ summary.days_present }}<span class="muted" style="font-size:1rem"> / {{ summary.working_days }}</span></div><div class="l">Days present / working days</div></div>
+  <div class="card stat"><div class="v">{{ summary.late_marks }}</div><div class="l">Late marks ({{ fmt_cell(summary.total_late_minutes, 'num') }} min)</div></div>
+  {% endif %}
+  {% if slip %}
+  <a class="card stat" href="{{ url_for('me.payslip', payroll_id=slip.payroll_id) }}" style="text-decoration:none;color:inherit">
+    <div class="v">&#8377; {{ slip.net_pay | inr(0) }}</div><div class="l">Net pay, {{ slip.pay_period }} <span class="badge b-{{ slip.status }}">{{ slip.status }}</span></div></a>
+  {% endif %}
+</div>
+
+<div class="grid g2">
+  <div class="card"><h2>My details</h2>
+    <dl class="kv"><dt>E-mail</dt><dd>{{ me.email }}</dd><dt>Phone</dt><dd>{{ me.phone or '-' }}</dd>
+      <dt>Joined</dt><dd>{{ fmt_cell(me.hire_date, 'date') }}</dd>
+      <dt>Shift</dt><dd>{{ me.shift_name }} ({{ fmt_cell(me.start_time, 'time') }}-{{ fmt_cell(me.end_time, 'time') }}, {{ me.grace_minutes }} min grace)</dd></dl></div>
+  <div class="card"><h2>Leave balance {{ month.year }}</h2>
+    <table><thead><tr><th>Type</th><th class="num">Used</th><th class="num">Quota</th><th class="num">Left</th></tr></thead>
+      <tbody>{% for b in balances %}<tr><td>{{ b.type_name }}</td><td class="num">{{ fmt_cell(b.used, 'num') }}</td>
+        <td class="num">{{ fmt_cell(b.annual_quota, 'num') if b.annual_quota else 'no limit' }}</td>
+        <td class="num">{{ fmt_cell(b.annual_quota - b.used, 'num') if b.annual_quota else '-' }}</td></tr>{% endfor %}</tbody></table></div>
+</div>
+<p><a class="btn" href="{{ url_for('me.attendance') }}">My attendance</a>
+   <a class="btn ghost" href="{{ url_for('me.payslips') }}">My payslips</a>
+   <a class="btn ghost" href="{{ url_for('me.leaves') }}">My leave</a></p>
+{% endblock %}

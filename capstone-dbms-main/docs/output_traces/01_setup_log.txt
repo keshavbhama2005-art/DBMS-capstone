@@ -1,0 +1,28 @@
+>> roles
+NOTICE:  role "payroll_app" has already been granted membership in role "hr_admin" by role "postgres"
+NOTICE:  role "payroll_app" has already been granted membership in role "employee_role" by role "postgres"
+>> database payroll_trace
+NOTICE:  database "payroll_trace" does not exist, skipping
+>> 01_schema.sql
+>> 02_functions.sql
+>> 03_triggers.sql
+>> 04_seed_data.sql
+ fn_generate_payroll 
+---------------------
+                  13
+(1 row)
+
+ fn_generate_payroll 
+---------------------
+                  13
+(1 row)
+
+ fn_generate_payroll 
+---------------------
+                  12
+(1 row)
+
+>> 05_reports.sql
+>> 06_indexes.sql
+>> 07_security.sql
+>> done: database 'payroll_trace' is ready

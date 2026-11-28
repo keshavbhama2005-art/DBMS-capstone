@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Payroll &amp; Attendance{% endblock %}</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231f5f4a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% set ep = request.endpoint or '' %}
+<header class="topbar">
+  <a class="brand" href="{{ url_for('index') }}"><i></i> Payroll &amp; Attendance</a>
+  {% if current_user.get('emp_id') %}
+  <nav class="main">
+    {% if current_user.get('role') == 'HR_ADMIN' %}
+      <a href="{{ url_for('hr.dashboard') }}" class="{{ 'on' if ep == 'hr.dashboard' }}">Dashboard</a>
+      <a href="{{ url_for('hr.employees') }}" class="{{ 'on' if ep.startswith('hr.employee') or ep == 'hr.salary_revise' }}">Employees</a>
+      <a href="{{ url_for('hr.attendance') }}" class="{{ 'on' if ep == 'hr.attendance' }}">Attendance</a>
+      <a href="{{ url_for('hr.leaves') }}" class="{{ 'on' if ep == 'hr.leaves' }}">Leave</a>
+      <a href="{{ url_for('hr.payroll') }}" class="{{ 'on' if ep.startswith('hr.payroll') or ep == 'hr.slip' }}">Payroll</a>
+      <a href="{{ url_for('hr.reports') }}" class="{{ 'on' if ep.startswith('hr.report') }}">Reports</a>
+      <a href="{{ url_for('hr.audit') }}" class="{{ 'on' if ep == 'hr.audit' }}">Audit</a>
+    {% else %}
+      <a href="{{ url_for('me.home') }}" class="{{ 'on' if ep == 'me.home' }}">My page</a>
+      <a href="{{ url_for('me.attendance') }}" class="{{ 'on' if ep == 'me.attendance' }}">Attendance</a>
+      <a href="{{ url_for('me.leaves') }}" class="{{ 'on' if ep == 'me.leaves' }}">Leave</a>
+      <a href="{{ url_for('me.payslips') }}" class="{{ 'on' if ep.startswith('me.payslip') }}">Payslips</a>
+    {% endif %}
+  </nav>
+  <div class="who">
+    <span>{{ current_user.get('name') }}</span>
+    <span class="chip">{{ 'HR / Admin' if current_user.get('role') == 'HR_ADMIN' else 'Employee' }}</span>
+    <form method="post" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="btn ghost sm" type="submit">Sign out</button>
+    </form>
+  </div>
+  {% endif %}
+</header>
+<main>
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in msgs %}<div class="flash {{ cat }}" role="status">{{ msg }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

@@ -1,0 +1,57 @@
+SELECT * FROM rpt_monthly_attendance_summary(DATE '2026-03-01')
+
+Subquery Scan on "*SELECT*" (actual time=1.032..1128.976 rows=1500 loops=1)
+  Buffers: shared hit=301427
+  ->  Nested Loop Left Join (actual time=1.031..1127.843 rows=1500 loops=1)
+        Buffers: shared hit=301427
+        ->  Nested Loop Left Join (actual time=0.062..66.134 rows=1500 loops=1)
+              Buffers: shared hit=43547
+              ->  Nested Loop (actual time=0.020..10.912 rows=1500 loops=1)
+                    Buffers: shared hit=6029
+                    ->  Nested Loop (actual time=0.017..7.900 rows=1500 loops=1)
+                          Buffers: shared hit=3029
+                          ->  Index Scan using uq_employee_code on employee e (actual time=0.012..2.854 rows=1500 loops=1)
+                                Filter: (((exit_date IS NULL) OR (exit_date >= (date_trunc('month'::text, ('2026-03-01'::date)::timestamp with time zone))::date)) AND (hire_date <= ((date_trunc('month'::text, ('2026-03-01'::date)::timestamp with time zone) + '1 mon -1 days'::interval))::date))
+                                Buffers: shared hit=29
+                          ->  Index Scan using pk_department on department d (actual time=0.002..0.002 rows=1 loops=1500)
+                                Index Cond: (dept_id = e.dept_id)
+                                Buffers: shared hit=3000
+                    ->  Index Scan using pk_shift on shift s (actual time=0.001..0.001 rows=1 loops=1500)
+                          Index Cond: (shift_id = e.shift_id)
+                          Buffers: shared hit=3000
+              ->  Aggregate (actual time=0.035..0.035 rows=1 loops=1500)
+                    Buffers: shared hit=37518
+                    ->  Bitmap Heap Scan on attendance x (actual time=0.011..0.026 rows=22 loops=1500)
+                          Recheck Cond: ((emp_id = e.emp_id) AND (att_date >= (date_trunc('month'::text, ('2026-03-01'::date)::timestamp with time zone))::date) AND (att_date < ((date_trunc('month'::text, ('2026-03-01'::date)::timestamp with time zone) + '1 mon'::interval))::date))
+                          Heap Blocks: exact=33000
+                          Buffers: shared hit=37518
+                          ->  Bitmap Index Scan on uq_attendance_emp_date (actual time=0.008..0.008 rows=22 loops=1500)
+                                Index Cond: ((emp_id = e.emp_id) AND (att_date >= (date_trunc('month'::text, ('2026-03-01'::date)::timestamp with time zone))::date) AND (att_date < ((date_trunc('month'::text, ('2026-03-01'::date)::timestamp with time zone) + '1 mon'::interval))::date))
+                                Buffers: shared hit=4518
+        ->  Aggregate (actual time=0.653..0.653 rows=1 loops=1500)
+              Buffers: shared hit=257876
+              ->  Sort (actual time=0.651..0.651 rows=0 loops=1500)
+                    Sort Key: g.d
+                    Sort Method: quicksort  Memory: 25kB
+                    Buffers: shared hit=257876
+                    ->  Nested Loop Anti Join (actual time=0.514..0.649 rows=0 loops=1500)
+                          Join Filter: (h.holiday_date = (g.d)::date)
+                          Buffers: shared hit=257876
+                          ->  Nested Loop (actual time=0.513..0.648 rows=0 loops=1500)
+                                Buffers: shared hit=257876
+                                ->  Nested Loop (actual time=0.511..0.646 rows=0 loops=1500)
+                                      Buffers: shared hit=257876
+                                      ->  Seq Scan on leave_request l (actual time=0.510..0.644 rows=0 loops=1500)
+                                            Filter: ((emp_id = e.emp_id) AND ((status)::text = 'APPROVED'::text) AND (end_date >= (date_trunc('month'::text, ('2026-03-01'::date)::timestamp with time zone))::date) AND (start_date <= ((date_trunc('month'::text, ('2026-03-01'::date)::timestamp with time zone) + '1 mon -1 days'::interval))::date))
+                                            Rows Removed by Filter: 15000
+                                            Buffers: shared hit=256500
+                                      ->  Index Scan using pk_leave_type on leave_type lt (actual time=0.002..0.002 rows=1 loops=688)
+                                            Index Cond: (leave_type_id = l.leave_type_id)
+                                            Buffers: shared hit=1376
+                                ->  Function Scan on generate_series g (actual time=0.003..0.003 rows=1 loops=688)
+                                      Filter: (EXTRACT(isodow FROM d) < '6'::numeric)
+                          ->  Seq Scan on holiday h (actual time=0.000..0.000 rows=0 loops=688)
+Planning:
+  Buffers: shared hit=3
+Planning Time: 0.928 ms
+Execution Time: 1129.341 ms

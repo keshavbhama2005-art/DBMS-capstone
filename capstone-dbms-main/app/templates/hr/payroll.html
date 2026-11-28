@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Payroll{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Payroll runs</h1>
+  <p>Generate &rarr; finalize &rarr; pay. Each step runs in a single transaction: if anything fails, the whole month rolls back.</p></div></div>
+
+<div class="card noprint"><h2>Run a month</h2>
+  <form method="post" action="{{ url_for('hr.payroll_run') }}" class="inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Month <input type="month" name="month" value="{{ default_month.strftime('%Y-%m') }}" required></label>
+    <label>Paid on (for "mark paid") <input type="date" name="paid_on"></label>
+    <button class="btn" name="action" value="generate">1. Generate drafts</button>
+    <button class="btn ghost" name="action" value="finalize" onclick="return confirm('Finalizing locks the month: attendance and amounts can no longer change. Continue?')">2. Finalize</button>
+    <button class="btn ghost" name="action" value="paid">3. Mark paid</button>
+  </form>
+  <p class="muted small" style="margin:0">Draft payslips can be regenerated any number of times. Employees only see a payslip once it is finalized.</p></div>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>Month</th><th>Status</th><th class="num">Payslips</th><th class="num">Gross</th><th class="num">Deductions</th><th class="num">Net pay</th></tr></thead>
+  <tbody>{% for r in rows %}
+    <tr class="link" onclick="location.href='{{ url_for('hr.payroll_month', month=r.pay_month.strftime('%Y-%m')) }}'">
+      <td><a href="{{ url_for('hr.payroll_month', month=r.pay_month.strftime('%Y-%m')) }}">{{ r.pay_month.strftime('%B %Y') }}</a></td>
+      <td><span class="badge b-{{ r.status }}">{{ r.status }}</span></td><td class="num">{{ r.employees }}</td>
+      <td class="num">{{ r.gross | inr }}</td><td class="num">{{ r.deductions | inr }}</td><td class="num">{{ r.net | inr }}</td></tr>
+  {% else %}<tr><td colspan="6" class="empty">Nothing generated yet.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

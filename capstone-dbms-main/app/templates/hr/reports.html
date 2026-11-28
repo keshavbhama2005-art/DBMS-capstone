@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Reports</h1><p>Each report is a database query over the live data; every one can be exported as CSV.</p></div></div>
+<div class="grid g2">
+  <div class="card"><h2>Monthly attendance summary</h2>
+    <p class="muted">Present, half-day, absent, leave and late marks for every employee in a month.</p>
+    <form method="get" action="{{ url_for('hr.report_attendance') }}" class="inline">
+      <label>Month <input type="month" name="month" value="{{ month.strftime('%Y-%m') }}"></label><button class="btn" type="submit">Open</button></form></div>
+  <div class="card"><h2>Late-marks report</h2>
+    <p class="muted">Check-ins after shift start plus grace period, per employee or as a full list.</p>
+    <a class="btn" href="{{ url_for('hr.report_late') }}">Summary</a>
+    <a class="btn ghost" href="{{ url_for('hr.report_late', view='detail') }}">Every late arrival</a></div>
+  <div class="card"><h2>Salary slip</h2>
+    <p class="muted">Open one employee's payslip for a month.</p>
+    <form method="get" action="{{ url_for('hr.report_slip') }}" class="inline">
+      <label>Employee <select name="emp_id">{% for p in people %}<option value="{{ p.emp_id }}">{{ p.emp_code }} - {{ p.name }}</option>{% endfor %}</select></label>
+      <label>Month <input type="month" name="month" value="{{ month.strftime('%Y-%m') }}"></label><button class="btn" type="submit">Open slip</button></form></div>
+  <div class="card"><h2>Payroll register</h2>
+    <p class="muted">All payslips for a month with column totals.</p>
+    <a class="btn" href="{{ url_for('hr.payroll_month', month=month.strftime('%Y-%m')) }}">{{ month.strftime('%B %Y') }}</a>
+    <a class="btn ghost" href="{{ url_for('hr.payroll') }}">All months</a></div>
+</div>
+{% endblock %}

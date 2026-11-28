@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Leave{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Leave requests</h1><p>Approve or reject pending requests. Overlaps, quota and clashes with recorded attendance are checked by the database.</p></div></div>
+
+<div class="card noprint"><h2>Record a request</h2>
+  <form method="post" class="formgrid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Employee <select name="emp_id" required>{% for p in people %}<option value="{{ p.emp_id }}">{{ p.emp_code }} - {{ p.name }}</option>{% endfor %}</select></label>
+    <label>Type <select name="leave_type_id">{% for t in types %}<option value="{{ t.leave_type_id }}">{{ t.type_name }}</option>{% endfor %}</select></label>
+    <label>From <input type="date" name="start_date" required></label>
+    <label>To <input type="date" name="end_date" required></label>
+    <label>Reason <input name="reason" maxlength="200"></label>
+    <div style="align-self:end"><button class="btn" type="submit">Submit</button></div>
+  </form></div>
+
+<form method="get" class="inline noprint"><label>Status
+  <select name="status" onchange="this.form.submit()"><option value="">All</option>
+    {% for s in ['PENDING','APPROVED','REJECTED','CANCELLED'] %}<option {{ 'selected' if status == s }}>{{ s }}</option>{% endfor %}</select></label></form>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>#</th><th>Employee</th><th>Type</th><th>From</th><th>To</th><th class="num">Days</th><th>Reason</th><th>Status</th><th>Decided by</th><th class="noprint"></th></tr></thead>
+  <tbody>{% for r in rows %}
+    <tr><td>{{ r.leave_id }}</td><td>{{ r.emp_code }} {{ r.name }}</td><td>{{ r.type_name }}{% if not r.is_paid %} <span class="muted small">(unpaid)</span>{% endif %}</td>
+      <td>{{ fmt_cell(r.start_date, 'date') }}</td><td>{{ fmt_cell(r.end_date, 'date') }}</td><td class="num">{{ r.days }}</td><td>{{ r.reason or '' }}</td>
+      <td><span class="badge b-{{ r.status }}">{{ r.status }}</span></td><td>{{ r.decided_by_name or '-' }}</td>
+      <td class="noprint">{% if r.status == 'PENDING' %}
+        <form method="post" action="{{ url_for('hr.leave_decide', leave_id=r.leave_id) }}" style="display:flex;gap:.3rem;margin:0">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="btn sm" name="decision" value="APPROVED">Approve</button>
+          <button class="btn ghost sm" name="decision" value="REJECTED">Reject</button></form>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="10" class="empty">No leave requests.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

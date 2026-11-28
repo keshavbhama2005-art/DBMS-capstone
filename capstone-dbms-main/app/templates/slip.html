@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Salary slip - {{ s.employee_name }} - {{ s.pay_period }}{% endblock %}
+{% block content %}
+<div class="crumb noprint"><a href="{{ back }}">&larr; Back</a></div>
+<div class="slip card">
+  <div class="top">
+    <div>
+      <div class="co">Acme Tech Pvt. Ltd.</div>
+      <div class="muted">Salary slip for <b>{{ s.pay_period }}</b></div>
+    </div>
+    <div style="text-align:right">
+      <span class="badge b-{{ s.status }}">{{ s.status }}</span>
+      {% if s.paid_on %}<div class="muted small">Paid on {{ fmt_cell(s.paid_on, 'date') }}</div>{% endif %}
+      <button class="btn ghost sm noprint" style="margin-top:.4rem" onclick="window.print()">Print</button>
+    </div>
+  </div>
+
+  <dl class="kv" style="margin-bottom:1.1rem">
+    <dt>Employee</dt><dd><b>{{ s.employee_name }}</b> ({{ s.emp_code }})</dd>
+    <dt>Department</dt><dd>{{ s.dept_name }} &middot; {{ s.designation }}</dd>
+    <dt>Date of joining</dt><dd>{{ fmt_cell(s.hire_date, 'date') }}</dd>
+  </dl>
+
+  <div class="tablewrap" style="margin-bottom:1rem">
+  <table>
+    <thead><tr><th>Working days</th><th class="num">Days present</th><th class="num">Paid leave</th><th class="num">Loss of pay</th></tr></thead>
+    <tbody><tr><td>{{ s.working_days }}</td><td class="num">{{ fmt_cell(s.days_present, 'num') }}</td>
+      <td class="num">{{ fmt_cell(s.paid_leave_days, 'num') }}</td><td class="num">{{ fmt_cell(s.lop_days, 'num') }}</td></tr></tbody>
+  </table>
+  </div>
+
+  <div class="cols">
+    <div class="tablewrap"><table>
+      <thead><tr><th>Earnings</th><th class="num">Structure</th><th class="num">Earned</th></tr></thead>
+      <tbody>
+        <tr><td>Basic pay</td><td class="num">{{ s.basic_structure | inr }}</td><td class="num">{{ s.basic_earned | inr }}</td></tr>
+        <tr><td>House rent allowance</td><td class="num">{{ s.hra_structure | inr }}</td><td class="num">{{ s.hra_earned | inr }}</td></tr>
+        <tr><td>Other allowance</td><td class="num">{{ s.allowance_structure | inr }}</td><td class="num">{{ s.allowance_earned | inr }}</td></tr>
+      </tbody>
+      <tfoot><tr><td>Gross earnings</td><td></td><td class="num">{{ s.gross_earned | inr }}</td></tr></tfoot>
+    </table></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Deductions</th><th class="num">Amount</th></tr></thead>
+      <tbody>
+        <tr><td>Provident fund</td><td class="num">{{ s.pf_deduction | inr }}</td></tr>
+        <tr><td>Income tax (TDS)</td><td class="num">{{ s.tax_deduction | inr }}</td></tr>
+        <tr><td>Other</td><td class="num">{{ s.other_deductions | inr }}</td></tr>
+      </tbody>
+      <tfoot><tr><td>Total deductions</td><td class="num">{{ s.total_deductions | inr }}</td></tr></tfoot>
+    </table></div>
+  </div>
+
+  <div class="net"><span>Net pay</span><b>&#8377; {{ s.net_pay | inr }}</b></div>
+  <p class="fine">Year to date this fiscal year &mdash; gross {{ s.ytd_gross | inr }}, tax {{ s.ytd_tax | inr }}, net {{ s.ytd_net | inr }}.
+     Earned amount = structure &times; (days present + paid leave) &divide; working days in the month.
+     This is a computer-generated slip built from sample data.</p>
+</div>
+{% endblock %}

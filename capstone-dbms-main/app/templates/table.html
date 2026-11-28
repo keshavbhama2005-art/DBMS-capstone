@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+{% if back %}<div class="crumb"><a href="{{ back[1] }}">&larr; {{ back[0] }}</a></div>{% endif %}
+<div class="head">
+  <div><h1>{{ title }}</h1>{% if subtitle %}<p>{{ subtitle }}</p>{% endif %}</div>
+  {% if csv_ok %}<a class="btn ghost sm noprint" href="{{ request.full_path.rstrip('?') }}{{ '&' if request.args else '?' }}format=csv">Download CSV</a>{% endif %}
+</div>
+
+{% if filters %}
+<form method="get" class="inline noprint">
+  {% for f in filters %}
+    <label>{{ f.label }}
+      {% if f.type == 'select' %}
+        <select name="{{ f.name }}">{% for v, t in f.options %}<option value="{{ v }}" {{ 'selected' if v == f.value }}>{{ t }}</option>{% endfor %}</select>
+      {% else %}
+        <input type="{{ f.type }}" name="{{ f.name }}" value="{{ f.value }}">
+      {% endif %}
+    </label>
+  {% endfor %}
+  <button class="btn" type="submit">Apply</button>
+</form>
+{% endif %}
+
+<div class="tablewrap">
+{% if rows %}
+<table>
+  <thead><tr>{% for c in columns %}<th class="{{ 'num' if c.kind in ('money','num') }}">{{ c.label }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr {% if r._link %}class="link" onclick="location.href='{{ r._link }}'"{% endif %}>
+      {% for c in columns %}
+        {% set v = r[c.key] %}
+        {% if c.kind == 'badge' %}
+          <td>{% if v %}<span class="badge b-{{ v }}">{{ v | replace('_', ' ') }}</span>{% endif %}</td>
+        {% elif c.kind in ('money', 'num') %}
+          <td class="num">{{ fmt_cell(v, c.kind) }}</td>
+        {% else %}
+          <td>{{ fmt_cell(v, c.kind or 'text') }}</td>
+        {% endif %}
+      {% endfor %}
+    </tr>
+  {% endfor %}
+  </tbody>
+  {% if totals %}
+  <tfoot><tr>
+    {% for c in columns %}
+      {% if loop.first %}<td>Total ({{ rows | length }})</td>
+      {% elif c.key in totals %}<td class="num">{{ totals[c.key] | inr }}</td>
+      {% else %}<td></td>{% endif %}
+    {% endfor %}
+  </tr></tfoot>
+  {% endif %}
+</table>
+{% else %}
+  <div class="empty">No records match.</div>
+{% endif %}
+</div>
+{% endblock %}

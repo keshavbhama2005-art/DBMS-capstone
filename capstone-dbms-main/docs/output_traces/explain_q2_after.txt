@@ -1,0 +1,42 @@
+SELECT * FROM rpt_late_marks(DATE '2026-03-09', DATE '2026-03-15')
+
+Subquery Scan on "*SELECT*" (actual time=4.407..4.578 rows=1275 loops=1)
+  Buffers: shared hit=127
+  ->  Sort (actual time=4.405..4.451 rows=1275 loops=1)
+        Sort Key: a.att_date, e.emp_code
+        Sort Method: quicksort  Memory: 192kB
+        Buffers: shared hit=127
+        ->  Hash Join (actual time=0.456..3.761 rows=1275 loops=1)
+              Hash Cond: (e.dept_id = d.dept_id)
+              Buffers: shared hit=127
+              ->  Hash Join (actual time=0.441..3.319 rows=1275 loops=1)
+                    Hash Cond: (e.shift_id = s.shift_id)
+                    Join Filter: (a.check_in > (s.start_time + make_interval(0, 0, 0, 0, 0, (s.grace_minutes)::integer, '0'::double precision)))
+                    Rows Removed by Join Filter: 6225
+                    Buffers: shared hit=126
+                    ->  Hash Join (actual time=0.434..2.335 rows=7500 loops=1)
+                          Hash Cond: (a.emp_id = e.emp_id)
+                          Buffers: shared hit=125
+                          ->  Index Scan using ix_attendance_date_cover on attendance a (actual time=0.006..0.914 rows=7500 loops=1)
+                                Index Cond: ((att_date >= '2026-03-09'::date) AND (att_date <= '2026-03-15'::date))
+                                Filter: ((status)::text <> 'ABSENT'::text)
+                                Buffers: shared hit=103
+                          ->  Hash (actual time=0.424..0.424 rows=1500 loops=1)
+                                Buckets: 2048  Batches: 1  Memory Usage: 122kB
+                                Buffers: shared hit=22
+                                ->  Seq Scan on employee e (actual time=0.001..0.156 rows=1500 loops=1)
+                                      Buffers: shared hit=22
+                    ->  Hash (actual time=0.002..0.003 rows=3 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                          Buffers: shared hit=1
+                          ->  Seq Scan on shift s (actual time=0.001..0.001 rows=3 loops=1)
+                                Buffers: shared hit=1
+              ->  Hash (actual time=0.008..0.009 rows=12 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                    Buffers: shared hit=1
+                    ->  Seq Scan on department d (actual time=0.004..0.005 rows=12 loops=1)
+                          Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=23
+Planning Time: 0.439 ms
+Execution Time: 4.646 ms

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Payroll &amp; Attendance{% endblock %}
+{% block content %}
+<div class="head"><div><h1>HR dashboard</h1>
+  <p>Latest attendance in the system: {{ fmt_cell(last_date, 'date') }}</p></div></div>
+
+<div class="grid g4" style="margin-bottom:1.1rem">
+  <div class="card stat"><div class="v">{{ active }}</div><div class="l">Active employees</div></div>
+  <div class="card stat"><div class="v">{{ today.present }}<span class="muted" style="font-size:1rem"> / {{ today.half }} / {{ today.absent }}</span></div>
+    <div class="l">Present / half-day / absent on {{ fmt_cell(last_date, 'date') }}</div></div>
+  <div class="card stat"><div class="v">{{ pending }}</div><div class="l">Leave requests awaiting a decision</div>
+    {% if pending %}<a class="small" href="{{ url_for('hr.leaves', status='PENDING') }}">Review now</a>{% endif %}</div>
+</div>
+
+<div class="grid g2">
+  <div class="card">
+    <h2>Payroll status</h2>
+    {% if payroll %}
+    <table>
+      <thead><tr><th>Month</th><th>Status</th><th class="num">Payslips</th><th class="num">Net payout</th></tr></thead>
+      <tbody>{% for p in payroll %}
+        <tr><td><a href="{{ url_for('hr.payroll_month', month=p.pay_month.strftime('%Y-%m')) }}">{{ p.pay_month.strftime('%b %Y') }}</a></td>
+          <td><span class="badge b-{{ p.status }}">{{ p.status }}</span></td><td class="num">{{ p.n }}</td><td class="num">{{ p.net | inr }}</td></tr>
+      {% endfor %}</tbody>
+    </table>
+    {% else %}<p class="muted">No payroll generated yet.</p>{% endif %}
+    <p style="margin:.8rem 0 0"><a class="btn sm" href="{{ url_for('hr.payroll') }}">Open payroll</a></p>
+  </div>
+  <div class="card">
+    <h2>Most late arrivals - {{ month.strftime('%B %Y') }}</h2>
+    {% if late_top %}
+    <table>
+      <thead><tr><th>Employee</th><th class="num">Late marks</th><th class="num">Total min</th></tr></thead>
+      <tbody>{% for r in late_top %}<tr><td>{{ r.employee_name }}</td><td class="num">{{ r.late_count }}</td><td class="num">{{ r.total_minutes_late | int }}</td></tr>{% endfor %}</tbody>
+    </table>
+    {% else %}<p class="muted">No late arrivals this month.</p>{% endif %}
+    <p style="margin:.8rem 0 0"><a class="btn ghost sm" href="{{ url_for('hr.report_late') }}">Full late-marks report</a></p>
+  </div>
+</div>
+{% endblock %}

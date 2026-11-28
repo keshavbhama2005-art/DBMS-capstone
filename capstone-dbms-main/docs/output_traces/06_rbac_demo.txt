@@ -1,0 +1,105 @@
+Pager usage is off.
+=== The bare application login holds no table privileges
+psql:/home/claude/payroll_system/sql/09_rbac_demo.sql:9: ERROR:  permission denied for table employee
+
+=== EMPLOYEE (Priya Sharma, emp 3): sees only her own rows
+BEGIN
+SET
+ set_config 
+------------
+ 3
+(1 row)
+
+ emp_code | first_name | last_name 
+----------+------------+-----------
+ EMP003   | Priya      | Sharma
+(1 row)
+
+ attendance_rows | distinct_employees 
+-----------------+--------------------
+              59 |                  1
+(1 row)
+
+ emp_code | pay_period |  net_pay  |  status   
+----------+------------+-----------+-----------
+ EMP003   | Aug 2026   | 106635.00 | PAID
+ EMP003   | Sep 2026   | 106635.00 | PAID
+ EMP003   | Oct 2026   | 103760.00 | FINALIZED
+(3 rows)
+
+-- asking for a colleague by id returns nothing:
+ rows_for_emp_1 
+----------------
+              0
+(1 row)
+
+-- read-only: every write is refused
+psql:/home/claude/payroll_system/sql/09_rbac_demo.sql:20: ERROR:  permission denied for table salary
+ROLLBACK
+BEGIN
+SET
+ set_config 
+------------
+ 3
+(1 row)
+
+psql:/home/claude/payroll_system/sql/09_rbac_demo.sql:23: ERROR:  permission denied for table attendance
+ROLLBACK
+BEGIN
+SET
+ set_config 
+------------
+ 3
+(1 row)
+
+psql:/home/claude/payroll_system/sql/09_rbac_demo.sql:26: ERROR:  permission denied for function fn_generate_payroll
+ROLLBACK
+BEGIN
+SET
+ set_config 
+------------
+ 3
+(1 row)
+
+psql:/home/claude/payroll_system/sql/09_rbac_demo.sql:29: ERROR:  permission denied for table audit_log
+ROLLBACK
+
+=== HR_ADMIN (Meera Iyer, emp 1): full access
+BEGIN
+SET
+ set_config 
+------------
+ 1
+(1 row)
+
+ employees_visible 
+-------------------
+                13
+(1 row)
+
+ payslips_visible 
+------------------
+               38
+(1 row)
+
+-- but not the password hashes, and not the audit log:
+psql:/home/claude/payroll_system/sql/09_rbac_demo.sql:38: ERROR:  permission denied for table user_account
+psql:/home/claude/payroll_system/sql/09_rbac_demo.sql:39: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ROLLBACK
+
+=== Login function (bcrypt check inside PostgreSQL)
+ emp_id |   role   |  full_name   
+--------+----------+--------------
+      3 | EMPLOYEE | Priya Sharma
+(1 row)
+
+ rows_for_wrong_password 
+-------------------------
+                       0
+(1 row)
+
+ rows_for_injection_attempt 
+----------------------------
+                          0
+(1 row)
+

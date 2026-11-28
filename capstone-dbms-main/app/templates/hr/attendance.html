@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Attendance{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Attendance</h1><p>Entries for {{ fmt_cell(day, 'date') }} &mdash; {{ rows | length }} recorded</p></div></div>
+
+<div class="card noprint"><h2>Record attendance</h2>
+  <form method="post" class="formgrid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Employee <select name="emp_id" required>{% for p in people %}<option value="{{ p.emp_id }}">{{ p.emp_code }} - {{ p.name }}</option>{% endfor %}</select></label>
+    <label>Date <input type="date" name="att_date" value="{{ day }}" max="{{ today }}" required></label>
+    <label>Status <select name="status"><option>PRESENT</option><option>HALF_DAY</option><option>ABSENT</option></select></label>
+    <label>Check-in <input type="time" name="check_in"></label>
+    <label>Check-out <input type="time" name="check_out"></label>
+    <label>Remarks <input name="remarks" maxlength="200"></label>
+    <div style="align-self:end"><button class="btn" type="submit">Save entry</button></div>
+  </form>
+  <p class="muted small" style="margin:.7rem 0 0">Rejected automatically: duplicate day, weekends and holidays, dates outside employment, days on approved leave, and months whose payroll is finalized.</p>
+</div>
+
+<form method="get" class="inline noprint"><label>Show day <input type="date" name="date" value="{{ day }}"></label><button class="btn ghost" type="submit">Go</button></form>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>Code</th><th>Employee</th><th>Shift</th><th>Status</th><th>In</th><th>Out</th><th></th><th>Remarks</th></tr></thead>
+  <tbody>{% for r in rows %}
+    <tr><td>{{ r.emp_code }}</td><td>{{ r.name }}</td><td>{{ r.shift_name }}</td>
+      <td><span class="badge b-{{ r.status }}">{{ r.status | replace('_', ' ') }}</span></td>
+      <td>{{ fmt_cell(r.check_in, 'time') }}</td><td>{{ fmt_cell(r.check_out, 'time') }}</td>
+      <td>{% if r.late %}<span class="badge b-Late">Late</span>{% endif %}</td><td>{{ r.remarks or '' }}</td></tr>
+  {% else %}<tr><td colspan="8" class="empty">No attendance recorded for this day.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

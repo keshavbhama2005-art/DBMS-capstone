@@ -1,0 +1,31 @@
+### rpt_late_marks_summary('2026-08-01','2026-10-31')
+ emp_code | employee_name  |    dept_name     | late_count | total_minutes_late | avg_minutes_late | worst_minutes_late 
+----------+----------------+------------------+------------+--------------------+------------------+--------------------
+ EMP007   | Ananya Das     | Finance          |         19 |                842 |             44.3 |                 62
+ EMP002   | Arjun Nair     | Engineering      |         14 |                711 |             50.8 |                 70
+ EMP012   | Aditya Joshi   | Customer Support |         12 |                548 |             45.7 |                 69
+ EMP001   | Meera Iyer     | Human Resources  |         11 |                416 |             37.8 |                 64
+ EMP011   | Lakshmi Pillai | Operations       |         11 |                401 |             36.5 |                 64
+ EMP009   | Divya Menon    | Sales            |         10 |                529 |             52.9 |                 69
+ EMP004   | Karthik Reddy  | Engineering      |          9 |                362 |             40.2 |                 68
+ EMP006   | Vikram Singh   | Finance          |          9 |                467 |             51.9 |                 67
+ EMP013   | Suresh Rao     | Operations       |          4 |                188 |             47.0 |                 62
+ EMP008   | Rahul Verma    | Sales            |          3 |                 98 |             32.7 |                 59
+ EMP005   | Sneha Kulkarni | Engineering      |          2 |                 96 |             48.0 |                 53
+ EMP003   | Priya Sharma   | Engineering      |          1 |                 52 |             52.0 |                 52
+ EMP010   | Imran Khan     | Customer Support |          1 |                 62 |             62.0 |                 62
+(13 rows)
+
+### rpt_late_marks('2026-10-01','2026-10-09')  (every late arrival)
+  att_date  | emp_code | employee_name  | shift_start | check_in | minutes_late |        remarks        
+------------+----------+----------------+-------------+----------+--------------+-----------------------
+ 2026-10-01 | EMP012   | Aditya Joshi   | 12:00:00    | 12:33:00 |           33 | 
+ 2026-10-06 | EMP002   | Arjun Nair     | 09:30:00    | 10:21:00 |           51 | Traffic delay
+ 2026-10-06 | EMP005   | Sneha Kulkarni | 09:30:00    | 10:13:00 |           43 | 
+ 2026-10-06 | EMP006   | Vikram Singh   | 09:30:00    | 10:26:00 |           56 | Left early - personal
+ 2026-10-06 | EMP007   | Ananya Das     | 09:30:00    | 10:26:00 |           56 | 
+ 2026-10-06 | EMP011   | Lakshmi Pillai | 08:00:00    | 08:19:00 |           19 | 
+ 2026-10-08 | EMP002   | Arjun Nair     | 09:30:00    | 10:24:00 |           54 | 
+ 2026-10-08 | EMP009   | Divya Menon    | 09:30:00    | 10:20:00 |           50 | 
+(8 rows)
+
